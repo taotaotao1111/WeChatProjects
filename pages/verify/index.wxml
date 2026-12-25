@@ -10,27 +10,31 @@
     <view wx:if="{{certification.reviewNote}}" class="verify-note">{{certification.reviewNote}}</view>
     <navigator wx:if="{{certification.status !== 'rejected'}}" url="/pages/profile/index" open-type="switchTab" class="empty-action">返回我的</navigator>
   </view>
-  <form wx:if="{{!certification || certification.status === 'rejected'}}" bindsubmit="submit">
+  <form wx:if="{{!loading && (!certification || certification.status === 'rejected')}}" bindsubmit="submit">
+      <view class="local-draft">
+        <view aria-role="status">{{draftStatus || '文字和选项自动保存'}} · 仅当前设备可见</view>
+        <button wx:if="{{draftStatus}}" class="local-draft-clear" bindtap="discardDraft" disabled="{{busy || submitting}}">清空草稿</button>
+      </view>
     <view class="surface form-card">
       <view class="field">
         <label for="verify-name" class="field-label">真实姓名<text class="field-required">*</text></label>
-        <input id="verify-name" class="field-control" name="name" maxlength="20" placeholder="例如：李同学"
+        <input id="verify-name" class="field-control" name="name" data-field="name" bindinput="draftInput" value="{{fields.name}}" maxlength="20" placeholder="例如：李同学"
           placeholder-class="field-input-placeholder" />
       </view>
       <view class="field">
         <label for="verify-college" class="field-label">毕业学院<text class="field-required">*</text></label>
-        <input id="verify-college" class="field-control" name="college" maxlength="40" placeholder="例如：计算机与人工智能学院"
+        <input id="verify-college" class="field-control" name="college" data-field="college" bindinput="draftInput" value="{{fields.college}}" maxlength="40" placeholder="例如：计算机与人工智能学院"
           placeholder-class="field-input-placeholder" />
       </view>
       <view class="field">
         <label for="verify-major" class="field-label">所学专业<text class="field-required">*</text></label>
-        <input id="verify-major" class="field-control" name="major" maxlength="40" placeholder="例如：计算机科学与技术"
+        <input id="verify-major" class="field-control" name="major" data-field="major" bindinput="draftInput" value="{{fields.major}}" maxlength="40" placeholder="例如：计算机科学与技术"
           placeholder-class="field-input-placeholder" />
       </view>
       <view class="field field-pair">
         <view>
           <label for="verify-year" class="field-label">毕业年份<text class="field-required">*</text></label>
-          <input id="verify-year" class="field-control" name="year" maxlength="4" type="number" placeholder="例如：2020"
+          <input id="verify-year" class="field-control" name="year" data-field="year" bindinput="draftInput" value="{{fields.year}}" maxlength="4" type="number" placeholder="例如：2020"
             placeholder-class="field-input-placeholder" />
         </view>
         <view>

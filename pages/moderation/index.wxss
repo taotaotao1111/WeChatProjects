@@ -1,33 +1,92 @@
-.moderation-heading {
-  margin-top: 32rpx;
+.ops-screen {
+  padding-top: 22rpx;
 }
 
-.moderation-card {
-  margin-top: 16rpx;
-  padding: 24rpx;
-}
-
-.moderation-actions {
+.ops-summary {
   display: flex;
-  justify-content: flex-end;
-  gap: 16rpx;
-  margin-top: 16rpx;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(120deg, #15344e, #245474);
+  color: #fff;
 }
 
-.moderation-actions .moderation-action {
+.ops-title { font-size: 36rpx; font-weight: 700; }
+.ops-caption { margin-top: 6rpx; color: #d7e3ef; font-size: 24rpx; }
+.ops-total { color: #f1dbac; font-size: 54rpx; font-weight: 700; }
+.ops-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10rpx; margin-top: 22rpx; }
+.ops-tab {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7rpx;
+  min-height: 68rpx;
+  padding: 0 4rpx;
+  border: 1rpx solid #e0e8f1;
+  border-radius: 14rpx;
+  background: #fff;
+  color: #334e67;
+  font-size: 23rpx;
+}
+.ops-tab-active { border-color: #1b4166; background: #1b4166; color: #fff; font-weight: 600; }
+.ops-count { padding: 0 8rpx; border-radius: 18rpx; background: #eef3f8; color: #214b70; font-size: 20rpx; }
+.ops-section-title { margin: 28rpx 0 12rpx; font-size: 29rpx; font-weight: 700; }
+.ops-empty { margin-top: 12rpx; padding: 40rpx 18rpx; text-align: center; color: #536981; font-size: 25rpx; }
+.moderation-card { margin-top: 12rpx; padding: 22rpx 24rpx; overflow-wrap: anywhere; }
+.moderation-card .field-label { margin-bottom: 8rpx; }
+.moderation-actions, .ops-batch, .admin-grant-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+.moderation-actions { justify-content: flex-end; }
+.ops-batch-label, .admin-grant-row text { flex: 1; min-width: 0; }
+.admin-grant-form { display: block; margin-top: 20rpx; }
+.admin-grant-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116rpx;
+  align-items: center;
+  gap: 18rpx;
+}
+.admin-grant-input { min-width: 0; font-size: 24rpx; }
+.ops-batch-label { flex-basis: 100%; color: #536981; font-size: 24rpx; }
+.ops-post-heading { display: flex; align-items: flex-start; gap: 8rpx; }
+.ops-post-heading checkbox-group { flex: none; transform: scale(.85); transform-origin: top left; }
+.ops-screen button.moderation-action {
+  flex: none;
   width: auto;
-  margin: 0;
   min-height: 56rpx;
-  padding: 0 24rpx;
-  font-size: 24rpx;
+  margin: 0;
+  padding: 0 16rpx;
+  border-radius: 12rpx;
+  background: #edf3fa;
+  color: #20486e;
+  font-size: 23rpx;
   line-height: 56rpx;
 }
+.ops-screen button.ops-primary { background: #1b4166; color: #fff; }
+.ops-screen button.admin-grant-submit { width: 100%; height: 74rpx; padding: 0; line-height: 74rpx; }
+.ops-screen button.moderation-action[disabled] { opacity: .5; }
+.ops-screen button.ops-evidence, .ops-empty button.moderation-action { margin-top: 12rpx; }
 
 @media (prefers-color-scheme: dark) {
-  .moderation-card { color: var(--dark-body); }
-
-  .moderation-actions .moderation-action--secondary {
-    background: var(--dark-inset);
-    color: var(--dark-text);
-  }
+  .moderation-card, .ops-section-title { color: var(--dark-text); }
+  .ops-tab { background: var(--dark-surface); border-color: var(--dark-inset); color: var(--dark-text); }
+  .ops-tab-active { background: #245474; color: #fff; }
+  .ops-empty, .ops-batch-label { color: var(--dark-body); }
+  .ops-screen button.moderation-action { background: var(--dark-inset); color: var(--dark-text); }
+  .ops-screen button.ops-primary { background: #245474; color: #fff; }
 }
+
+.ops-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14rpx; }
+.ops-metric { padding: 22rpx; color: #536981; font-size: 23rpx; }
+.ops-metric text { display: block; margin-bottom: 4rpx; color: #1b4166; font-size: 36rpx; font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  .ops-metric { color: var(--dark-body); }
+  .ops-metric text { color: var(--dark-text); }
+}
+.import-link { color: #1b5484; font-weight: 600; padding: 30rpx; }

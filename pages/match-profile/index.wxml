@@ -1,0 +1,26 @@
+<view class="screen">
+  <view wx:if="{{loading}}" class="match-loading" role="status" aria-label="正在读取需求画像">
+    <view class="match-spinner" aria-hidden="true"></view>
+  </view>
+  <view wx:elif="{{error}}" class="surface empty" bindtap="onLoad">{{error}}，点击重试</view>
+  <form wx:else bindsubmit="save">
+    <view class="surface match-settings">
+      <view class="match-switch">
+        <view><view class="field-label">个性化推荐</view><view class="form-note">根据画像和浏览、收藏、对接记录推荐机会</view></view>
+        <switch checked="{{enabled}}" bindchange="toggle" color="#1b4166" />
+      </view>
+      <view class="field"><label class="field-label" for="match-tags">兴趣或技能标签</label>
+        <input id="match-tags" class="field-control" value="{{tagText}}" maxlength="100" bindinput="tagInput" placeholder="填写 3–5 个标签，用逗号分隔" />
+        <view class="match-tags">
+          <button wx:for="{{interests}}" wx:key="*this" size="mini" data-tag="{{item}}" class="match-tag {{selectedTags[item] ? 'match-tag-active' : ''}}" bindtap="selectTag" aria-pressed="{{!!selectedTags[item]}}">{{item}}</button>
+        </view>
+      </view>
+      <view class="field"><label class="field-label" for="match-industry">所在行业</label><input id="match-industry" class="field-control" name="industry" value="{{industry}}" maxlength="24" placeholder="选填" /></view>
+      <view class="field"><label class="field-label" for="match-role">关注岗位</label><input id="match-role" class="field-control" name="role" value="{{role}}" maxlength="40" placeholder="选填" /></view>
+      <view class="field"><label class="field-label" for="match-city">期望城市或地区</label><input id="match-city" class="field-control" name="city" value="{{city}}" maxlength="24" placeholder="如上海、浦东" /></view>
+      <view class="field"><label class="field-label" for="match-intent">对接意向</label><textarea id="match-intent" class="field-control field-textarea" name="intent" value="{{intent}}" maxlength="120" placeholder="用关键词描述你在找什么，选填" /></view>
+    </view>
+    <view wx:if="{{saveError}}" class="form-error">{{saveError}}</view>
+    <button class="primary-button" form-type="submit" loading="{{saving}}" disabled="{{saving}}">保存画像</button>
+  </form>
+</view>

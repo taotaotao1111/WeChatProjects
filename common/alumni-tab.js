@@ -1,9 +1,34 @@
-import { loadPendingContactCount } from '../services/alumni/data';
+import { loadPendingContactCount, loadUnreadDirectCount } from '../services/alumni/data';
 
 let pendingCount = 0;
+let directUnreadCount = 0;
+let directUpdatedAt = 0;
+let directRefresh;
+
+export function setDirectUnreadCount(page, count) {
+  if (!Number.isInteger(count) || count < 0) return;
+  directUnreadCount = count;
+  directUpdatedAt = Date.now();
+  directRefresh = null;
+  const current = typeof getCurrentPages === 'function' ? getCurrentPages().slice(-1)[0] : page;
+  (page.getTabBar?.() || current?.getTabBar?.())?.setData({ directUnreadCount });
+}
+
+export async function refreshDirectUnread(page) {
+  if (Date.now() - directUpdatedAt < 15000) return directUnreadCount;
+  const request = directRefresh || (directRefresh = Promise.resolve().then(() => loadUnreadDirectCount()));
+  try {
+    const count = await request;
+    if (directRefresh === request) setDirectUnreadCount(page, count);
+  } catch {
+    if (directRefresh === request) directRefresh = null;
+  }
+  return directUnreadCount;
+}
+
 let lastUpdatedAt = 0;
 let pendingRefresh;
-const refreshIntervalMs = 15000;
+const refreshIntervalMs = 60000;
 
 export function setPendingContactCount(page, count) {
   pendingCount = count;
@@ -16,7 +41,8 @@ export async function selectAlumniTab(page, refreshCount = true) {
   if (typeof page.getTabBar !== 'function') return;
   const tabBar = page.getTabBar();
   if (!tabBar) return;
-  tabBar.setData({ selectedRoute: page.route, pendingContactCount: pendingCount });
+  tabBar.setData({ selectedRoute: page.route, pendingContactCount: pendingCount, directUnreadCount });
+  refreshDirectUnread(page);
   if (!refreshCount || Date.now() - lastUpdatedAt < refreshIntervalMs) return;
 
   const request = pendingRefresh || (pendingRefresh = Promise.resolve().then(loadPendingContactCount));

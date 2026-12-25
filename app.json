@@ -1,14 +1,24 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/companies/index",
+    "pages/company/index",
+    "pages/company-verify/index",
+    "pages/company-import/index",
+    "pages/identity-post/index",
     "pages/publish/index",
     "pages/messages/index",
+    "pages/direct-thread/index",
     "pages/profile/index",
     "pages/detail/index",
     "pages/contact/index",
     "pages/post-form/index",
     "pages/verify/index",
-    "pages/moderation/index"
+    "pages/moderation/index",
+    "pages/report-history/index",
+    "pages/match-profile/index",
+    "pages/match-results/index",
+    "pages/placements/index"
   ],
   "window": {
     "backgroundColor": "@pageBackground",
@@ -33,6 +43,10 @@
       {
         "pagePath": "pages/index/index",
         "text": "首页"
+      },
+      {
+        "pagePath": "pages/companies/index",
+        "text": "企业"
       },
       {
         "pagePath": "pages/publish/index",

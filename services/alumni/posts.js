@@ -8,7 +8,7 @@ export const postFilters = [
 ];
 
 export const categories = ['求职招聘', '创业合作', '职业发展', '生活互助', '兴趣社交'];
-export const industries = ['不限行业', '互联网', '金融', '制造业', '汽车', '医疗健康', '教育', '其他'];
+export const industries = ['不限行业', '互联网', '金融', '制造业', '汽车', '医疗健康', '教育', '其他', '建筑工程', '建筑设计', '养老服务'];
 export const districts = ['全上海', '浦东', '徐汇', '黄浦', '静安', '长宁', '普陀', '虹口', '杨浦', '闵行', '宝山', '嘉定', '松江', '青浦', '奉贤', '金山', '崇明'];
 export const validityDays = [7, 15, 30];
 const publicationsKey = 'wulihulian:demo:publications';

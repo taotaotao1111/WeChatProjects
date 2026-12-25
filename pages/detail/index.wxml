@@ -9,12 +9,18 @@
   <view class="surface detail-header">
     <view class="detail-top">
       <text class="pill pill--{{post.kind}}">{{post.label}}</text>
-      <text class="detail-validity">{{post.withdrawn ? '已下架' : post.completionLabel || (post.expired ? '已到期' : post.own ? '我发布的' : post.validity)}}</text>
+      <text class="detail-validity">{{post.withdrawn ? '已下架' : post.reviewStatus === 'pending' ? '审核中' : post.reviewStatus === 'rejected' ? '未通过' : post.completionLabel || (post.expired ? '已到期' : post.own ? '我发布的' : post.validity)}}</text>
     </view>
-    <view class="detail-title">{{post.title}}</view>
+<view class="detail-title">{{post.title}}</view>
+    <button wx:if="{{!post.expired && !post.withdrawn}}" class="detail-share" open-type="share">分享给校友 ↗</button>
     <text class="detail-meta">{{post.district === '全上海' ? post.district : '上海 · ' + post.district}} · {{post.context}}</text>
   </view>
 
+  <view wx:if="{{post.expired || post.withdrawn}}" class="surface request-status">
+    <view class="request-status-title">{{post.withdrawn ? '信息已下架' : post.reviewStatus === 'pending' ? '等待人工审核' : post.reviewStatus === 'rejected' ? '审核未通过' : post.completionLabel || '信息已到期'}}</view>
+    <view class="request-status-note">这条信息已停止接收新申请，可以返回校友广场看看其他信息。</view>
+  </view>
+  <view wx:if="{{post.reviewNote}}" class="surface request-status">{{post.reviewNote}}</view>
   <view wx:if="{{post.own && !post.expired}}" class="surface request-status">
     <view class="request-status-title">{{usingCloud ? '发布成功' : '已通过模拟审核'}}</view>
     <view class="request-status-note">{{usingCloud ? '这条信息已在校友广场展示。' : '这条信息已经出现在本机的校友广场。'}}</view>
@@ -37,16 +43,23 @@
     </view>
     <view class="section-title description-title">{{post.kind === 'opportunity' ? '机会介绍' : '详细说明'}}</view>
     <text class="description">{{post.description}}</text>
+    <view wx:if="{{post.publicPhone}}" class="detail-business-tags">手机号 {{post.publicPhone}}</view>
+    <view wx:if="{{post.businessTags.length}}" class="detail-business-tags">{{post.businessTags}}</view>
+    <view wx:if="{{post.images.length}}" class="detail-images">
+      <image wx:for="{{post.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" lazy-load data-url="{{item}}" bindtap="previewPostImage" />
+    </view>
   </view>
 
   <view class="surface detail-section">
-    <view class="section-title">发布校友</view>
+    <view class="section-title">{{post.authorType === 'company' ? '发布企业' : '发布校友'}}</view>
     <view class="author">
-      <view class="author-avatar author-avatar--{{post.kind}}" aria-hidden="true">{{post.author.initial}}</view>
+      <image wx:if="{{post.author.avatarSrc}}" class="author-avatar" src="{{post.author.avatarSrc}}" mode="aspectFill" />
+      <view wx:else class="author-avatar author-avatar--{{post.kind}}" aria-hidden="true">{{post.author.initial}}</view>
       <view class="author-info">
         <view class="author-name-line">
           <text class="author-name">{{post.author.name}}</text>
-          <text wx:if="{{post.authorVerified}}" class="author-verified">已认证校友</text>
+          <text wx:if="{{post.managed}}" class="author-member">平台协助对接</text>
+          <text wx:elif="{{post.authorVerified}}" class="author-verified">{{post.authorType === 'company' ? '已认证企业' : '已认证校友'}}</text>
           <text wx:else class="author-member">{{post.own ? (usingCloud ? '我发布的' : '演示账号') : (usingCloud ? '社区成员' : '示例校友')}}</text>
         </view>
         <view class="author-profile">{{post.author.profile}}</view>
@@ -55,20 +68,24 @@
     </view>
   </view>
 
-  <button wx:if="{{usingCloud && !post.own && !post.withdrawn}}" class="empty-action" bindtap="report">举报这条信息</button>
+  <navigator wx:if="{{post.companyId}}" class="empty-action" url="/pages/company/index?id={{post.companyId}}">查看企业主页 ›</navigator>
+  <button wx:if="{{usingCloud && !post.preview && !post.own && !post.withdrawn && post.reviewStatus !== 'pending' && post.reviewStatus !== 'rejected'}}" class="empty-action" bindtap="report">举报这条信息</button>
   <view class="fixed-actions detail-actions">
     <button wx:if="{{post.own}}" class="primary-button" bindtap="openHome">返回校友广场</button>
     <button wx:elif="{{post.expired}}" class="primary-button" disabled>{{post.completionLabel || '信息已到期'}}</button>
     <block wx:else>
-    <button class="favorite-button" aria-pressed="{{saved}}" bindtap="savePost" disabled="{{loading || saving}}">{{saved ? '已收藏' : '收藏'}}</button>
-    <button wx:if="{{contactRequest}}" class="primary-button" disabled>{{contactRequest.status === 'accepted' ? '已同意联系' : contactRequest.status === 'declined' ? '申请已拒绝' : '等待对方处理'}}</button>
-    <button wx:else class="primary-button" hover-class="primary-button--pressed" bindtap="openContact" disabled="{{loading}}">申请联系</button>
+    <button class="favorite-button {{saved ? 'is-saved' : ''}}" aria-pressed="{{saved}}" bindtap="savePost" disabled="{{loading || saving}}">
+      <image class="favorite-icon" src="/images/prototype/favorite{{saved ? '-active' : ''}}.svg" aria-hidden="true" />
+      <text>{{saved ? '已收藏' : '收藏'}}</text>
+    </button>
+    <button wx:if="{{contactRequest && !usingCloud}}" class="primary-button" disabled>{{contactRequest.status === 'accepted' ? '已同意联系' : contactRequest.status === 'declined' ? '申请已拒绝' : '等待对方处理'}}</button>
+    <button wx:else class="primary-button" hover-class="primary-button--pressed" bindtap="openContact" disabled="{{loading}}">{{usingCloud ? '发起对接' : '申请联系'}}</button>
     </block>
   </view>
 </view>
 <view wx:else class="screen">
   <view class="surface empty">
-    <view class="empty-title">找不到这条信息</view>
+    <view class="empty-title">信息不存在或已下架</view>
     <navigator url="/pages/index/index" open-type="switchTab" class="back-link">返回首页</navigator>
   </view>
 </view>

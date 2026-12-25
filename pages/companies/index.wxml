@@ -1,0 +1,38 @@
+<view class="prototype prototype-tab">
+  <view class="company-directory-header sticky-header">
+    <view class="sub-head">
+      <prototype-inset />
+      <view class="nav">
+        <navigator class="back" url="/pages/index/index" open-type="switchTab"><image class="ref-svg" src="/images/prototype/back.svg" />返回</navigator>
+        <view class="tt">校友企业</view>
+      </view>
+      <view class="search2">
+        <image class="ref-svg" src="/images/prototype/search.svg" />
+        <input class="ref-input" maxlength="60" placeholder="搜索企业名称 / 业务关键词" placeholder-class="ref-placeholder" confirm-type="search" bindconfirm="search" />
+      </view>
+    </view>
+    <scroll-view scroll-x enhanced show-scrollbar="{{false}}"><view class="chips industry-list">
+      <view wx:for="{{industries}}" wx:key="*this" class="chip {{(industry || '全部') === item ? 'on' : ''}}" data-industry="{{item}}" bindtap="selectIndustry" role="button">{{item}}</view>
+    </view></scroll-view>
+    <view class="chips secondary-chips">
+      <view class="chip {{hiring ? 'on' : ''}}" bindtap="toggleHiring" role="button">有岗位</view>
+      <view class="chip {{district ? 'on' : ''}}" bindtap="toggleDistrict" role="button">上海</view>
+      <view class="chip {{activeOnly ? 'on' : ''}}" bindtap="toggleActivity" role="button">最近活跃</view>
+    </view>
+  </view>
+  <view class="clist">
+    <navigator wx:for="{{companies}}" wx:key="id" class="crow" url="/pages/company/index?id={{item.id}}">
+      <text wx:if="{{item.pinned}}" class="top-pin">置顶</text>
+      <view class="lg logo-{{item.color || 'logistics'}}"><image wx:if="{{item.logo}}" class="ref-logo" src="{{item.logo}}" /><text wx:else>{{item.initials || '企'}}</text></view>
+      <view class="info">
+        <view class="nm">{{item.shortName || item.name}} <text wx:if="{{item.verified !== false}}" class="vf">已认证</text><text wx:elif="{{item.unclaimed}}" class="claim-tag">{{item.operating ? '我在代运营' : item.managed ? '平台协助对接' : '待认领'}}</text></view>
+        <view class="ds">{{item.tagline}}</view>
+        <view class="ft"><text class="ref-em">{{item.industry}}</text><text wx:if="{{item.jobCount}}" class="ref-em">在招 {{item.jobCount}}</text><text class="ref-em">浏览 {{item.viewCount}}</text></view>
+      </view>
+    </navigator>
+  </view>
+  <view wx:if="{{loading}}" class="ref-status">正在加载企业…</view>
+  <view wx:elif="{{error}}" class="ref-status" bindtap="retry">{{error}}，点此重试</view>
+  <view wx:elif="{{!companies.length}}" class="ref-status">暂无符合条件的企业</view>
+  <view wx:elif="{{hasMore}}" class="ref-status" bindtap="more" role="button">加载更多</view>
+</view>

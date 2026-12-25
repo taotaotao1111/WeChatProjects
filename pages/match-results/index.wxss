@@ -1,0 +1,2 @@
+.match-result { display: block; padding: 22rpx 24rpx; margin-bottom: 14rpx; }
+.match-result .field-label { margin: 8rpx 0; }

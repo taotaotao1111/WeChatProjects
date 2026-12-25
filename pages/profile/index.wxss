@@ -1,3 +1,4 @@
+@import "../../common/prototype.wxss";
 .profile-card {
   display: flex;
   align-items: center;
@@ -297,3 +298,78 @@
     color: #fff;
   }
 }
+
+.company-dashboard { padding: 24rpx; margin: 20rpx 0; }
+.company-dashboard-metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16rpx; }
+.company-dashboard-metrics view { display: flex; flex-direction: column; gap: 4rpx; font-size: 23rpx; }
+.company-dashboard-metrics text:first-child { font-size: 32rpx; font-weight: 700; }
+
+
+.prototype .me-company-top { padding-bottom: 38rpx; }
+.prototype .biz-card { margin-top: 12rpx; }
+.prototype .me-card .av.logo-logistics { border-radius: 30rpx; background: linear-gradient(145deg,#2A5C82,#16334D); }
+.prototype .me-card .av { flex: none; }
+.prototype .personal-menu { margin-top: 30rpx; }
+.prototype .list-flush { margin-top: 0; }
+.prototype .green-ink { color: #2E9E6B; }
+.prototype .gold-ink { color: #8C6B33; }
+.prototype .profile-account-card { margin: 22rpx 34rpx; }
+
+.prototype .me-top .me-card {
+  gap: 20rpx;
+  padding-top: 6rpx;
+}
+.prototype .me-card .av { width: 104rpx; height: 104rpx; }
+.prototype .me-details { flex: 1; min-width: 0; }
+.prototype .me-details .n {
+  display: block;
+  overflow: hidden;
+  font-size: 33rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prototype .me-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7rpx 10rpx; margin-top: 10rpx; }
+.prototype .identity-badge {
+  padding: 4rpx 10rpx;
+  border-radius: 7rpx;
+  background: #c9e8d8;
+  color: #1b4a34;
+  font-size: 19rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.prototype .me-subtitle { min-width: 0; color: rgba(255,255,255,.66); font-size: 22rpx; overflow-wrap: anywhere; }
+.prototype .me-actions {
+  display: flex;
+  flex: 0 0 126rpx;
+  flex-direction: column;
+  width: 126rpx;
+  gap: 8rpx;
+}
+.prototype .me-actions .identity-toggle, .prototype .me-actions .edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7rpx;
+  width: 100%;
+  min-width: 0;
+  min-height: 42rpx;
+  margin: 0;
+  padding: 0 12rpx;
+  border-radius: 22rpx;
+  font-size: 20rpx;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.prototype .me-actions .identity-toggle {
+  border: 1rpx solid rgba(255,255,255,.28);
+  background: rgba(255,255,255,.06);
+  color: #fff;
+}
+.prototype .me-actions .edit { background: #e9d3a6; color: #16334d; }
+.prototype .toggle-icon { color: #e9d3a6; font-size: 21rpx; }
+
+
+.prototype .me-card .profile-loading-avatar { background: rgba(255,255,255,.12); }
+.prototype .profile-loading-card .n { color: rgba(255,255,255,.72); font-size: 28rpx; }
+.prototype button.profile-retry { margin: 0 auto; padding: 8rpx 24rpx; background: #e8eff6; color: #16334d; }

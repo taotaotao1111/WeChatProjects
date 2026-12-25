@@ -1,0 +1,41 @@
+.direct-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: #17202a;
+  background: #f4f5f7;
+}
+.direct-context { flex: none; padding: 22rpx 28rpx; background: #fff; border-bottom: 1rpx solid #e8ecf1; }
+.direct-peer { display: flex; align-items: center; gap: 14rpx; margin-bottom: 16rpx; }
+.direct-peer-initial { flex: none; width: 54rpx; line-height: 54rpx; border-radius: 50%; background: #e8eff7; color: #16334d; text-align: center; font-size: 25rpx; font-weight: 700; }
+.direct-peer-info { min-width: 0; }
+.direct-peer-name, .direct-peer-company { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.direct-peer-name { font-size: 29rpx; font-weight: 700; }
+.direct-peer-company { margin-top: 2rpx; color: #647180; font-size: 22rpx; }
+.direct-context-link { display: flex; align-items: center; gap: 12rpx; min-width: 0; padding: 16rpx; border-radius: 14rpx; background: #edf3f9; color: #16334d; }
+.direct-context-label { flex: none; padding: 4rpx 10rpx; border-radius: 7rpx; background: #f5eedf; color: #805e2d; font-size: 20rpx; }
+.direct-context-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 25rpx; font-weight: 600; }
+.direct-context-arrow { flex: none; }
+.direct-history { flex: 1; min-height: 0; height: 0; box-sizing: border-box; padding: 12rpx 26rpx; }
+.direct-status { padding: 32rpx 18rpx; text-align: center; color: #647180; font-size: 25rpx; }
+.direct-older { display: block; width: max-content; margin: 18rpx auto; padding: 0 20rpx; color: #245277; background: #e9eff5; }
+.direct-message { display: flex; flex-direction: column; align-items: flex-start; gap: 8rpx; margin: 18rpx 0; }
+.direct-own { align-items: flex-end; }
+.direct-time { padding: 0 6rpx; font-size: 20rpx; color: #647180; }
+.direct-bubble { box-sizing: border-box; max-width: 78%; padding: 14rpx 18rpx; border-radius: 4rpx 18rpx 18rpx 18rpx; background: #fff; font-size: 27rpx; line-height: 1.55; word-break: break-word; overflow-wrap: anywhere; white-space: pre-wrap; }
+.direct-own .direct-bubble { border-radius: 18rpx 4rpx 18rpx 18rpx; background: #16334d; color: #fff; }
+.direct-composer { flex: none; display: flex; align-items: flex-end; gap: 14rpx; padding: 14rpx 22rpx calc(14rpx + env(safe-area-inset-bottom)); background: #fff; }
+.direct-composer textarea { flex: 1; width: 0; min-width: 0; min-height: 38rpx; max-height: 152rpx; padding: 14rpx; border-radius: 14rpx; background: #f1f4f8; font-size: 27rpx; line-height: 38rpx; }
+.direct-composer .direct-send { flex: 0 0 116rpx; box-sizing: border-box; width: 116rpx; height: 66rpx; margin: 0; padding: 0; border-radius: 14rpx; background: #16334d; color: #fff; font-size: 25rpx; line-height: 66rpx; }
+.direct-composer .direct-send[disabled] { background: #e8edf3; color: #647180; }
+.direct-error { flex: none; padding: 10rpx 22rpx; color: #a73545; background: #fcecf0; font-size: 23rpx; }
+
+@media (prefers-color-scheme: dark) {
+  .direct-page { color: #eef2f6; background: #17191c; }
+  .direct-context, .direct-composer { background: #22272d; border-color: #353c45; }
+  .direct-context-link, .direct-composer textarea { color: #eef2f6; background: #303842; }
+  .direct-bubble { background: #303842; }
+  .direct-own .direct-bubble { background: #21587b; }
+  .direct-time, .direct-status, .direct-peer-company { color: #a8b4c1; }
+  .direct-composer .direct-send[disabled] { background: #303842; color: #a8b4c1; }
+}

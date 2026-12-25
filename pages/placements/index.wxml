@@ -1,0 +1,78 @@
+<import src="../../common/image-status.wxml" />
+<view class="screen">
+  <view wx:if="{{editing}}" class="surface placement-card">
+    <form bindsubmit="save">
+      <view class="placement-heading"><view class="field-label">新增排期</view><button size="mini" class="placement-neutral" bindtap="closeForm" disabled="{{saving}}">取消</button></view>
+      <view class="field"><view class="field-label">推广位置</view><picker disabled="{{saving}}" range="{{types}}" value="{{typeIndex}}" bindchange="changeType"><view class="field-control placement-picker">{{types[typeIndex]}} ›</view></picker></view>
+      <view class="field" id="placement-company"><view class="field-label">校友企业</view>
+        <view class="placement-search">
+          <input class="field-control" value="{{companyQuery}}" confirm-type="search" bindinput="onCompanyInput" bindconfirm="searchCompanies"
+            placeholder="输入企业名称或关键词" maxlength="60" disabled="{{saving}}" />
+          <button class="placement-neutral placement-search-button" bindtap="searchCompanies" disabled="{{saving || !!companyId}}">搜索</button>
+        </view>
+        <view wx:if="{{companyName}}" class="placement-selection">已选 · {{companyName}}</view>
+        <view wx:if="{{searching}}" class="form-note">正在查找企业…</view>
+        <view wx:elif="{{companyHint}}" class="form-note">{{companyHint}}</view>
+        <view wx:for="{{companies}}" wx:key="id" class="placement-option" bindtap="selectCompany" data-id="{{item.id}}" data-name="{{item.name}}" role="button">{{item.name}} ›</view>
+      </view>
+      <block wx:if="{{typeIndex === 0}}">
+        <view class="field"><view class="field-label">Banner 标题与图片</view><view class="photo-hint">选图后自动上传，未提交的图片将自动清理。</view>
+          <input class="field-control" name="title" maxlength="40" placeholder="填写 Banner 标题" />
+          <image wx:if="{{imagePath}}" class="placement-image" src="{{imagePath}}" mode="aspectFill" />
+          <view class="placement-image-actions">
+            <button size="mini" class="placement-neutral" disabled="{{saving}}" bindtap="chooseImage">{{imagePath ? '更换图片' : '选择图片'}}</button>
+          </view>
+          <template is="image-status" data="{{job: uploadStates.banner}}" /><view wx:if="{{imageErrors.banner}}" class="image-picker-error">{{imageErrors.banner}}</view>
+          <view class="form-note">建议 750 × 320，横图，单张最多 30 MB，超过 5 MB 自动压缩</view>
+        </view>
+        <view class="field"><view class="field-label">点击后打开</view><picker range="{{targetOptions}}" value="{{targetIndex}}" bindchange="changeTarget"><view class="field-control placement-picker">{{targetOptions[targetIndex]}} ›</view></picker></view>
+        <view class="placement-heading field"><text>指定首帧</text><switch checked="{{firstFrame}}" bindchange="changeFrame" color="#1b4166" /></view>
+      </block>
+      <view wx:if="{{typeIndex === 2 || (typeIndex === 0 && targetIndex === 1)}}" class="field">
+        <view class="field-label">企业发布内容</view>
+        <view wx:if="{{postName}}" class="placement-selection">已选 · {{postName}}</view>
+        <view wx:for="{{posts}}" wx:key="id" class="placement-option" bindtap="selectPost" data-id="{{item.id}}" data-title="{{item.title}}" role="button">{{item.title}} ›</view>
+        <input class="field-control" name="targetId" maxlength="32" placeholder="也可粘贴其他发布内容的编号" />
+      </view>
+      <view class="field"><view class="field-label">开始时间（北京时间）</view>
+        <view class="placement-time">
+          <picker mode="date" value="{{startDate}}" data-field="startDate" bindchange="changeTime"><view class="field-control placement-picker">{{startDate}}</view></picker>
+          <picker mode="time" value="{{startTime}}" data-field="startTime" bindchange="changeTime"><view class="field-control placement-picker">{{startTime}}</view></picker>
+        </view>
+      </view>
+      <view class="field"><view class="field-label">结束时间（北京时间）</view>
+        <view class="placement-time">
+          <picker mode="date" value="{{endDate}}" data-field="endDate" bindchange="changeTime"><view class="field-control placement-picker">{{endDate}}</view></picker>
+          <picker mode="time" value="{{endTime}}" data-field="endTime" bindchange="changeTime"><view class="field-control placement-picker">{{endTime}}</view></picker>
+        </view>
+      </view>
+      <view class="placement-heading field"><text>已线下收款</text><switch checked="{{paid}}" bindchange="changePaid" color="#1b4166" /></view>
+      <view class="field"><input class="field-control" name="note" maxlength="120" placeholder="合作备注（选填）" /></view>
+      <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+      <view class="placement-form-footer">
+        <button class="primary-button" form-type="submit" loading="{{saving}}" disabled="{{saving || uploadStatus}}">{{uploadStatus || '保存排期'}}</button>
+      </view>
+    </form>
+  </view>
+  <block wx:else>
+    <view class="placement-heading placement-page-heading">
+      <view class="page-title">Banner 与置顶</view>
+      <button size="mini" class="placement-primary" bindtap="openForm" wx:if="{{!error && !loading}}">新增排期</button>
+    </view>
+    <view wx:if="{{loading}}" class="surface empty">正在读取排期…</view>
+    <view wx:elif="{{error}}" class="surface empty" bindtap="reload">{{error}}，点击重试</view>
+    <view wx:elif="{{!items.length}}" class="surface empty">暂无推广排期</view>
+    <view wx:for="{{items}}" wx:key="id" class="surface placement-card">
+      <view class="placement-heading"><view class="field-label">{{item.companyName}}</view><text class="placement-status">{{item.statusText}}</text></view>
+      <view>{{item.typeLabel}}{{item.type === 'banner' ? ' · ' + item.title : ''}}</view>
+      <view class="form-note">{{item.timing}}</view>
+      <view class="placement-heading"><view class="form-note">{{item.payment === 'paid' ? '已收款' : '未收款'}}{{item.note ? ' · ' + item.note : ''}}</view>
+        <button class="placement-neutral" size="mini" data-id="{{item.id}}" bindtap="editPayment" disabled="{{saving}}">更新收款</button>
+      </view>
+      <view class="placement-heading placement-footer">
+        <view>曝光 {{item.impressions}} · 点击 {{item.clicks}}</view>
+        <button wx:if="{{!item.ended}}" class="placement-neutral" size="mini" disabled="{{saving}}" data-id="{{item.id}}" data-enabled="{{item.enabled}}" bindtap="togglePlacement">{{item.enabled ? '下架' : '恢复'}}</button>
+      </view>
+    </view>
+  </block>
+</view>

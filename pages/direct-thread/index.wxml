@@ -1,0 +1,38 @@
+<view class="direct-page">
+  <view wx:if="{{loading}}" class="direct-status">正在读取会话…</view>
+  <block wx:elif="{{thread}}">
+    <view class="direct-context">
+      <view class="direct-peer">
+        <text class="direct-peer-initial" aria-hidden="true">{{thread.initial}}</text>
+        <view class="direct-peer-info">
+          <view class="direct-peer-name">{{thread.name}}{{thread.managed ? ' · 平台协助对接' : ''}}</view>
+          <view wx:if="{{thread.companyName && thread.companyName !== thread.name && thread.companyName !== thread.context.title}}" class="direct-peer-company">{{thread.companyName}}</view>
+        </view>
+      </view>
+      <navigator class="direct-context-link"
+        url="{{thread.context.targetType === 'post' ? '/pages/detail/index?id=' + thread.context.id : '/pages/company/index?id=' + thread.context.id}}">
+        <text class="direct-context-label">{{thread.context.label}}</text>
+        <text class="direct-context-title">{{thread.context.title}}</text>
+        <text class="direct-context-arrow" aria-hidden="true">›</text>
+      </navigator>
+    </view>
+    <scroll-view class="direct-history" scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" scroll-into-view="{{anchor}}">
+      <button wx:if="{{older}}" class="direct-older" size="mini" bindtap="loadOlder" disabled="{{loadingOlder}}">{{loadingOlder ? '正在加载…' : '查看更早的消息'}}</button>
+      <view wx:if="{{!messages.length}}" class="direct-status">发送第一条消息，说明你想对接的事项。</view>
+      <view wx:for="{{messages}}" wx:key="id" id="message-{{item.id}}" class="direct-message {{item.own ? 'direct-own' : ''}}">
+        <text class="direct-time">{{item.time}}</text>
+        <text class="direct-bubble" selectable>{{item.text}}</text>
+      </view>
+    </scroll-view>
+    <view wx:if="{{error}}" class="direct-error" role="alert">{{error}}</view>
+    <view wx:if="{{thread.closed}}" class="direct-status">企业已移交，请从企业主页或岗位重新发起对接。</view>
+    <view wx:else class="direct-composer">
+      <textarea auto-height maxlength="500" placeholder="输入私信" value="{{text}}" bindinput="input" disabled="{{sending}}" />
+      <button class="direct-send" bindtap="send" disabled="{{sending || !canSend}}">{{sending ? '发送中' : '发送'}}</button>
+    </view>
+  </block>
+  <view wx:else class="direct-status">
+    <view>{{error || '会话暂不可用'}}</view>
+    <button class="direct-older" size="mini" bindtap="retry">重试</button>
+  </view>
+</view>

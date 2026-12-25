@@ -1,69 +1,116 @@
-<view class="screen tab-screen home">
-  <view class="home-brand">校友广场</view>
+<template name="post-card">
+  <navigator class="post" url="/pages/detail/index?id={{item.id}}">
+    <view class="row1">
+      <text class="badge {{item.authorType === 'company' ? 'biz' : item.kind === 'opportunity' ? 'opp' : 'ask'}}">{{item.label}}</text>
+      <text class="valid">{{item.pinned ? '置顶 · ' : ''}}{{item.validity}}</text>
+    </view>
+    <view class="ref-h4">{{item.title}}</view>
+    <view class="meta">
+      <text>{{item.author.name || item.label}}</text><text wx:if="{{item.authorVerified}}" class="v">已认证</text><text wx:if="{{item.industry}}">· {{item.industry}}</text>
+    </view>
+    <view wx:if="{{item.summary}}" class="line">{{item.summary}}</view>
+  </navigator>
+</template>
 
-  <view class="search surface">
-    <view class="search-icon"></view>
-    <input class="search-input" type="text" maxlength="60" confirm-type="search"
-      value="{{query}}" placeholder="搜索资源、需求或地区" placeholder-class="search-placeholder"
-      bindinput="onSearchInput" aria-label="搜索资源、需求或地区" />
-    <button wx:if="{{query}}" class="search-clear" bindtap="clearSearch" aria-label="清除搜索">×</button>
-  </view>
-
-  <view class="hero">
-    <image class="hero-image" src="/images/shanghai-hero.jpg" mode="aspectFill" />
-    <view class="hero-content">
-      <view class="hero-location"><view class="location-dot"></view>上海 · 武理校友</view>
-      <view class="hero-title"><view>在上海，</view><view>和校友搭把手。</view></view>
-      <view class="hero-caption">内推、求职与职业交流</view>
+<view class="prototype prototype-tab">
+  <view class="home-top sticky-header">
+    <prototype-inset />
+    <view class="brand">
+      <view class="home-emblem">
+        <image class="home-emblem-sheet" src="/images/whut-emblem.png" mode="scaleToFill" aria-label="武汉理工大学校徽" />
+      </view>
+      <view><view class="t1">武理沪联</view><view class="t2">武汉理工大学 · 上海校友会</view></view>
+    </view>
+    <view class="search">
+      <image class="ref-svg" src="/images/prototype/search.svg" />
+      <input class="ref-input" maxlength="60" confirm-type="search" value="{{query}}" placeholder="搜索企业、业务、岗位或需求"
+        placeholder-class="ref-placeholder" bindinput="onSearchInput" bindconfirm="confirmSearch" />
+      <text wx:if="{{query}}" class="ref-clear" bindtap="clearSearch" role="button" aria-label="清除搜索">×</text>
     </view>
   </view>
 
-  <view class="home-categories" aria-label="浏览分类">
-    <button wx:for="{{categories}}" wx:key="name" class="home-category"
-      data-category="{{item.name}}" bindtap="selectCategory" aria-pressed="{{category === item.name}}">
-      <view class="category-icon {{category === item.name ? 'category-icon--active' : ''}}">
-        <image class="category-image" src="{{item.icon}}" aria-hidden="true" />
+  <swiper wx:if="{{!hasFilters && banners.length}}" class="home-banner-swiper" current="{{bannerIndex}}" bindchange="bannerChanged"
+    indicator-dots="{{banners.length > 1}}" autoplay="{{banners.length > 1}}" circular="{{banners.length > 1}}" interval="6000">
+    <swiper-item wx:for="{{banners}}" wx:key="id">
+      <navigator class="home-banner-image tracked-placement" data-placement-id="{{item.id}}" bindtap="placementTap"
+        url="{{(item.targetType === 'post' ? '/pages/detail/index?id=' : '/pages/company/index?id=') + item.targetId}}" aria-label="{{item.title}}">
+        <image src="{{item.src}}" mode="aspectFill" /><text class="home-banner-ad">广告</text>
+      </navigator>
+    </swiper-item>
+  </swiper>
+  <navigator wx:elif="{{!hasFilters && banner}}" class="banner" url="/pages/company/index?id={{banner.companyId}}">
+    <view class="deco"></view><text class="ad">{{banner.label}}</text>
+    <view class="txt"><view class="k">{{banner.eyebrow}}</view><view class="n">{{banner.title}}</view><view class="d">{{banner.description}}</view></view>
+    <view class="go">进入主页 →</view>
+  </navigator>
+
+  <view class="kings">
+    <block wx:for="{{categories}}" wx:key="name">
+      <navigator wx:if="{{item.company}}" class="king" open-type="switchTab" url="/pages/companies/index">
+        <view class="ic"><image class="ref-svg" src="/images/prototype/{{item.icon}}.svg" /></view><text class="ref-span">{{item.name}}</text>
+      </navigator>
+      <view wx:else class="king" data-category="{{item.name}}" bindtap="selectCategory" role="button" aria-pressed="{{category === item.name}}">
+        <view class="ic"><image class="ref-svg" src="/images/prototype/{{item.icon}}.svg" /></view><text class="ref-span">{{item.name}}</text>
       </view>
-      <text class="category-name">{{item.name}}</text>
-    </button>
+    </block>
   </view>
 
-  <view class="latest-heading">
-    <text class="latest-title">{{hasFilters ? '筛选结果' : '最新发布'}}</text>
-    <button wx:if="{{hasFilters}}" size="mini" class="latest-link latest-link--reset" hover-class="latest-link--pressed"
-      bindtap="resetFilters" aria-label="清除筛选">
-      <text class="reset-icon" aria-hidden="true">↺</text>
-      <text>重置</text>
-    </button>
-  </view>
-  <view class="filters" aria-label="信息类型">
-    <button wx:for="{{filters}}" wx:key="key" data-kind="{{item.key}}" bindtap="selectFilter"
-      class="filter {{selectedKind === item.key ? 'filter--active' : ''}}"
-      aria-pressed="{{selectedKind === item.key}}">{{item.label}}</button>
+  <block wx:if="{{!hasFilters}}">
+    <view class="pad"><view class="sec-head">
+      <view class="ref-h3">校友企业</view>
+      <navigator class="ref-a" url="/pages/companies/index" open-type="switchTab">全部 {{companyCount === null ? '' : companyCount + ' 家 '}}›</navigator>
+    </view></view>
+    <scroll-view scroll-x class="company-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="comp-scroll">
+        <view wx:for="{{shownCompanies}}" wx:key="id" class="comp-card {{item.placementId ? 'tracked-placement' : ''}}" data-placement-id="{{item.placementId}}">
+          <text wx:if="{{item.pinned}}" class="pin">置顶</text>
+          <navigator class="top" data-placement-id="{{item.placementId}}" bindtap="placementTap" url="/pages/company/index?id={{item.id}}">
+            <view class="lg logo-{{item.color || 'logistics'}}"><image wx:if="{{item.logo}}" class="ref-logo" src="{{item.logo}}" /><text wx:else>{{item.initials || '企'}}</text></view>
+            <view class="nm">{{item.shortName || item.fullName || item.name}}</view>
+          </navigator>
+          <text class="tag">{{item.industry}}{{item.specialty ? ' · ' + item.specialty : ''}}</text>
+          <view class="bz">{{item.homeTagline || item.tagline}}</view>
+          <navigator class="btn" data-placement-id="{{item.placementId}}" bindtap="placementTap" url="{{item.operating ? '/pages/company-import/index?id=' + item.id : '/pages/company/index?id=' + item.id + (item.unclaimed && !item.managed ? '' : '&contact=1')}}">{{item.operating ? '管理企业' : item.unclaimed && !item.managed ? '查看主页' : '发起对接'}}</navigator>
+        </view>
+      </view>
+    </scroll-view>
+  </block>
+
+  <view wx:if="{{!hasFilters && matchState && matchState !== 'disabled'}}" class="home-match">
+    <view class="pad"><view class="sec-head">
+      <view class="ref-h3">为你推荐</view>
+      <navigator class="ref-a" url="/pages/match-profile/index">{{matchState === 'setup' ? '设置画像' : '修改画像'}} ›</navigator>
+    </view></view>
+    <view class="home-match-list">
+      <view wx:if="{{matchState === 'setup'}}" class="home-match-note">选择 3–5 个兴趣标签，发现适合你的岗位和合作机会。</view>
+      <view wx:elif="{{!recommendations.length}}" class="home-match-note">暂时没有符合画像的机会。</view>
+      <navigator wx:for="{{recommendations}}" wx:key="id" class="home-match-item" url="/pages/detail/index?id={{item.id}}&recommended=1">
+        <text class="home-match-label">{{item.label}}</text>
+        <view class="home-match-title">{{item.title}}</view>
+        <view class="home-match-reason">{{item.reason}}</view>
+      </navigator>
+    </view>
   </view>
 
-  <view wx:if="{{feedLoading && !posts.length}}" class="surface empty">正在加载校友信息…</view>
-  <view wx:elif="{{feedError}}" class="surface empty">
-    <view class="empty-title">{{feedError}}</view>
-    <button size="mini" class="empty-action" bindtap="syncFeed">重试</button>
+  <view class="pad"><view class="sec-head">
+    <view class="ref-h3">{{hasFilters ? '筛选结果' : '最新发布'}}</view>
+    <view wx:if="{{hasFilters}}" class="ref-a" bindtap="resetFilters" role="button">重置 ›</view>
+    <view wx:else class="ref-a" bindtap="openFilters" role="button">筛选 ›</view>
+  </view></view>
+  <view class="tabs">
+    <view wx:for="{{filters}}" wx:key="key" class="tab {{selectedKind === item.key ? 'on' : ''}}" data-kind="{{item.key}}" bindtap="selectFilter" role="button">{{item.label}}</view>
   </view>
-  <view wx:elif="{{posts.length}}" class="feed">
-    <navigator wx:for="{{posts}}" wx:key="id" class="post surface" url="/pages/detail/index?id={{item.id}}"
-      hover-class="post--pressed">
-      <view class="post-top">
-        <text class="pill pill--{{item.kind}}">{{item.label}}</text>
-        <text class="post-validity">{{item.own ? '我发布的' : item.validity}}</text>
+  <view class="feed">
+    <block wx:if="{{!hasFilters}}">
+      <view wx:for="{{pinnedPosts}}" wx:key="id" class="tracked-placement" data-placement-id="{{item.placementId}}" bindtap="placementTap">
+        <template is="post-card" data="{{item: item}}" />
       </view>
-      <view class="post-title">{{item.title}}</view>
-      <view class="post-summary">{{item.summary}}</view>
-      <view class="post-bottom">
-        <text class="post-meta">{{item.district}} · {{item.context}}</text>
-        <text class="post-arrow" aria-hidden="true">›</text>
-      </view>
-    </navigator>
+    </block>
+    <template wx:for="{{!hasFilters || !posts.length ? filteredExamples : []}}" wx:key="id" is="post-card" data="{{item: item}}" />
+    <template wx:for="{{shownPosts}}" wx:key="id" is="post-card" data="{{item: item}}" />
   </view>
-  <view wx:else class="surface empty">
-    <view class="empty-title">暂无相关信息</view>
-    <text>可以换个关键词或分类看看。</text>
-  </view>
+  <view wx:if="{{feedLoading && !posts.length && !filteredExamples.length}}" class="ref-status">正在加载校友信息…</view>
+  <view wx:elif="{{feedError && !filteredExamples.length}}" class="ref-status" bindtap="retryFeed">{{feedError}}，点击重试</view>
+  <view wx:elif="{{hasMore}}" class="ref-status" bindtap="loadMore" role="button">加载更多</view>
+  <view wx:elif="{{!posts.length && !filteredExamples.length}}" class="ref-status">暂无相关信息</view>
 </view>

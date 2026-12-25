@@ -1,3 +1,11 @@
 {
-  "navigationBarTitleText": "武理沪联"
+  "navigationBarTitleText": "武理沪联",
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "backgroundColor": "#F4F5F7",
+  "backgroundColorTop": "#16334D",
+  "backgroundColorBottom": "#F4F5F7",
+  "usingComponents": {
+    "prototype-inset": "/components/prototype-inset/index"
+  }
 }

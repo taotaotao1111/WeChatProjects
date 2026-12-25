@@ -1,0 +1,58 @@
+<view class="screen library">
+  <view class="bar">
+    <view wx:if="{{focused}}" role="button" bindtap="showAll" class="back">‹ 全部企业</view>
+    <view wx:else class="heading">已导入企业 <text>{{rows.length}}{{more ? '+' : ''}}</text></view>
+    <button class="import" bindtap="choose" disabled="{{busy || loading}}">{{uploadStatus || (busy ? '处理中…' : '＋ 导入资料')}}</button>
+  </view>
+  <view class="hint">从微信聊天选择 ZIP 或 company.json，单次最多 10 份，单个 Logo 限 30 MB，超过 5 MB 自动压缩。</view>
+  <view wx:for="{{results}}" wx:key="index" class="{{item.failed ? 'form-error' : 'form-note'}}">{{item.name}} · {{item.label}}</view>
+  <view class="surface card" wx:for="{{rows}}" wx:key="id">
+    <navigator class="identity" url="/pages/company/index?id={{item.id}}">
+      <view class="mark">{{item.initials}}</view>
+      <view class="summary">
+        <view class="name">{{item.name}}</view>
+        <view class="labels">
+          <text wx:if="{{item.managed}}">{{item.mine ? '我在代运营' : '代运营中'}}</text>
+          <text class="{{item.claimPending ? 'pending' : item.status === 'claimed' ? 'done' : 'waiting'}}">{{item.claimPending ? '认领待审核' : item.status === 'claimed' ? '已认领' : '待认领'}}</text>
+        </view>
+      </view>
+      <text class="arrow">›</text>
+    </navigator>
+    <navigator wx:if="{{item.claimPending}}" class="review" url="/pages/moderation/index?claim={{item.id}}">负责人已提交材料<text>去审核 ›</text></navigator>
+    <view class="links">
+      <navigator class="link-action" hover-class="pressed" url="/pages/company/index?id={{item.id}}">查看主页</navigator>
+      <view class="link-action" hover-class="pressed" data-id="{{item.id}}" bindtap="contact" role="button">核对联系人</view>
+      <view wx:if="{{item.status === 'unclaimed' && (!item.managed || item.mine)}}" role="button" bindtap="operate" data-id="{{item.id}}" data-mine="{{item.mine}}" class="link-action toggle" hover-class="pressed">
+        <text>{{item.mine ? (active.id === item.id ? '收起管理' : '管理企业') : '由我代运营'}}</text>
+        <image wx:if="{{item.mine}}" class="chevron {{active.id === item.id ? 'expanded' : ''}}" src="/images/prototype/back.svg" aria-hidden="true" />
+      </view>
+    </view>
+    <view wx:if="{{confirmId === item.id}}" class="confirm-box">
+      确认由你维护主页、发布内容并接收咨询？认领通过后自动移交，历史私信不会转发。
+      <view class="confirm-actions">
+        <button bindtap="cancelManagement">取消</button>
+        <button bindtap="operate" data-id="{{item.id}}" data-confirm="{{true}}">确认开启</button>
+      </view>
+    </view>
+    <view wx:if="{{active && active.id === item.id}}" class="panel">
+      <view class="shortcuts">
+        <navigator url="/pages/company-verify/index?edit=1&managed={{item.id}}"><image src="/images/prototype/manage-company.svg"/>编辑主页</navigator>
+        <navigator url="/pages/identity-post/index?authorType=company&index=2&managed={{item.id}}"><image src="/images/prototype/jobs.svg"/>发布岗位</navigator>
+        <navigator url="/pages/identity-post/index?authorType=company&index=1&managed={{item.id}}"><image src="/images/prototype/request.svg"/>发布需求</navigator>
+        <navigator open-type="switchTab" url="/pages/messages/index"><image src="/images/prototype/biz-contact.svg"/>查看私信</navigator>
+      </view>
+      <view class="section">发布管理</view>
+      <navigator wx:for="{{active.jobs}}" wx:for-item="job" wx:key="index" class="entry" url="/pages/identity-post/index?authorType=company&index=2&managed={{item.id}}&job={{job.index}}"><text class="pending">草稿</text><view class="summary">{{job.title}}</view>编辑 ›</navigator>
+      <view wx:for="{{active.posts}}" wx:for-item="entry" wx:key="id" class="entry">
+        <text class="{{entry.status === '展示中' ? 'done' : 'waiting'}}">{{entry.status}}</text>
+        <navigator class="summary" url="/pages/detail/index?id={{entry.id}}">{{entry.title}} ›</navigator>
+        <view wx:if="{{entry.status === '展示中'}}" class="remove" role="button" data-id="{{entry.id}}" bindtap="removePost">下架</view>
+      </view>
+      <view wx:if="{{!active.jobs.length && !active.posts.length}}" class="hint">暂无草稿或发布记录</view>
+      <view class="hint note">咨询由你接收。认领通过后，主页和发布内容将自动移交。</view>
+    </view>
+  </view>
+  <view wx:if="{{error}}" class="form-error">{{error}}</view>
+  <view wx:elif="{{loading && !rows.length}}" class="form-note">加载中…</view>
+  <view wx:elif="{{!rows.length}}" class="form-note">{{focused ? '未找到该企业' : '暂无企业，点击右上角导入资料'}}</view>
+</view>

@@ -2,18 +2,31 @@
   <view class="message-tabs" aria-label="消息类型">
     <button class="message-tab {{active === item.key ? 'message-tab--active' : ''}}" wx:for="{{tabs}}"
       wx:key="key" data-key="{{item.key}}" bindtap="selectTab" aria-pressed="{{active === item.key}}">
-      {{item.label}}<text wx:if="{{item.key === 'incoming' && pendingCount}}" class="message-tab-count">{{pendingCount > 99 ? '99+' : pendingCount}}</text>
+      {{item.label}}<text wx:if="{{item.key === 'direct' && directUnread}}" class="message-tab-count">{{directUnread > 99 ? '99+' : directUnread}}</text><text wx:if="{{item.key === 'incoming' && pendingCount}}" class="message-tab-count">{{pendingCount > 99 ? '99+' : pendingCount}}</text>
     </button>
   </view>
-  <view wx:if="{{loadFailed}}" class="surface empty">
+  <view wx:if="{{loadFailed && !(active === 'direct' ? direct.length : active === 'incoming' ? incoming.length : active === 'outgoing' ? outgoing.length : notices.length)}}" class="surface empty">
     <view class="empty-title">暂时无法读取消息</view>
-    <button class="response" bindtap="refresh">重试</button>
+    <button class="response" bindtap="retryMessages">重试</button>
   </view>
-  <view wx:elif="{{loading}}" class="surface empty">正在加载消息…</view>
+  <view wx:elif="{{loading && !(active === 'direct' ? direct.length : active === 'incoming' ? incoming.length : active === 'outgoing' ? outgoing.length : notices.length)}}" class="surface empty">正在加载消息…</view>
+  <block wx:elif="{{active === 'direct'}}">
+    <navigator wx:for="{{direct}}" wx:key="id" class="surface message-entry direct-inbox-entry" url="/pages/direct-thread/index?id={{item.id}}">
+      <view class="message-avatar">{{item.initial}}</view>
+      <view class="message-person direct-inbox-main">
+        <view class="message-title">{{item.name}}</view>
+        <view class="message-meta direct-inbox-context">{{item.context.label}} · {{item.context.title}}</view>
+        <view class="direct-inbox-preview">{{item.lastText}}</view>
+      </view>
+      <text wx:if="{{item.unread}}" class="message-tab-count">{{item.unread > 99 ? '99+' : item.unread}}</text>
+    </navigator>
+    <view wx:if="{{!direct.length}}" class="surface empty">暂无私信，可从企业主页或岗位详情发起对接。</view>
+  </block>
   <block wx:elif="{{active === 'incoming'}}">
     <view wx:for="{{incoming}}" wx:key="id" class="surface message-entry">
       <view class="message-heading">
-        <view class="message-avatar">{{item.initial}}</view>
+        <image wx:if="{{item.avatarSrc}}" class="message-avatar" src="{{item.avatarSrc}}" mode="aspectFill" />
+        <view wx:else class="message-avatar">{{item.initial}}</view>
         <view class="message-person">
           <view class="message-title">{{item.post ? item.post.title : item.subject}}</view>
           <view class="message-meta">{{item.name}} · 申请联系</view>
@@ -43,7 +56,7 @@
   <block wx:elif="{{active === 'outgoing'}}">
     <view wx:for="{{outgoing}}" wx:key="postId" class="surface message-entry">
       <navigator url="/pages/detail/index?id={{item.postId}}">
-        <view class="message-title">{{item.post.title}}</view>
+        <view class="message-heading"><image wx:if="{{item.avatarSrc}}" class="message-avatar" src="{{item.avatarSrc}}" mode="aspectFill" /><view class="message-title">{{item.post.title}}</view></view>
         <view class="message-meta">联系 {{item.post.author.name}} · {{item.status === 'accepted' ? '已同意联系' : item.status === 'declined' ? '已拒绝' : '等待对方处理'}}</view>
       </navigator>
       <view class="message-body">{{item.message}}</view>
@@ -68,10 +81,19 @@
     <view wx:if="{{!outgoing.length}}" class="surface empty">还没有发出的申请</view>
   </block>
   <block wx:else>
+    <navigator wx:if="{{recommendationCount}}" class="surface message-entry" url="/pages/match-results/index">
+      <view class="message-title">为你匹配到 {{recommendationCount}} 个机会 ›</view>
+      <view class="message-meta">查看与你的需求画像相关的岗位和业务</view>
+    </navigator>
     <view wx:for="{{notices}}" wx:key="id" class="surface message-entry">
       <view class="message-title">{{item.title}}</view>
       <view class="message-meta">{{item.description}}</view>
     </view>
-    <view wx:if="{{!notices.length}}" class="surface empty">暂无系统通知</view>
+    <view wx:if="{{!notices.length && !recommendationCount}}" class="surface empty">暂无系统通知</view>
   </block>
+  <view wx:if="{{hasMore || ((loading || loadFailed) && (active === 'direct' ? direct.length : active === 'incoming' ? incoming.length : active === 'outgoing' ? outgoing.length : notices.length))}}" class="list-footer">
+    <text wx:if="{{loading}}">正在加载…</text>
+    <button wx:elif="{{loadFailed}}" class="list-more" bindtap="loadMore">加载失败，点此重试</button>
+    <button wx:elif="{{hasMore}}" class="list-more" bindtap="loadMore">加载更多</button>
+  </view>
 </view>

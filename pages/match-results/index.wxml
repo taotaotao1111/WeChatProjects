@@ -1,0 +1,13 @@
+<view class="screen">
+  <view wx:if="{{loading}}" class="surface empty">正在读取推荐…</view>
+  <view wx:elif="{{error}}" class="surface empty" bindtap="reload">{{error}}，点击重试</view>
+  <block wx:else>
+    <navigator wx:for="{{items}}" wx:key="id" class="surface match-result" url="/pages/detail/index?id={{item.id}}&recommended=1">
+      <view class="form-note">{{item.label}}</view>
+      <view class="field-label">{{item.title}}</view>
+      <view class="form-note">{{item.reason}}</view>
+    </navigator>
+    <view wx:if="{{!items.length}}" class="surface empty">{{state === 'disabled' ? '个性化推荐已关闭' : '暂时没有符合画像的机会'}}</view>
+    <navigator class="empty-action" url="/pages/match-profile/index">调整需求画像</navigator>
+  </block>
+</view>

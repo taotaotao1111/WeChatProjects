@@ -1,0 +1,11 @@
+<template name="image-status">
+  <view wx:if="{{job}}" class="photo-state photo-state-{{job.state}}">
+    <view wx:if="{{job.state === 'running' || job.state === 'queued'}}" class="photo-steps">
+      <view class="{{job.step >= 1 ? 'active' : ''}}"></view>
+      <view class="{{job.step >= 2 ? 'active' : ''}}"></view>
+      <view class="{{job.step >= 3 ? 'active' : ''}}"></view>
+    </view>
+    <text>{{job.state === 'ready' ? '✓ ' : ''}}{{job.label}}</text>
+    <button wx:if="{{job.state === 'failed'}}" size="mini" data-key="{{job.key}}" bindtap="retryImage">重新上传</button>
+  </view>
+</template>

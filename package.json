@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
+    "test": "node --experimental-vm-modules --test tests/*.test.cjs"
   },
   "author": "",
   "license": "",

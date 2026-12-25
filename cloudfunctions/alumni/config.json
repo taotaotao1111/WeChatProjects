@@ -1,0 +1,5 @@
+{
+  "triggers": [
+    { "name": "imageCleanup", "type": "timer", "config": "0 13,28,43,58 * * * * *" }
+  ]
+}

@@ -1,0 +1,19 @@
+.match-settings { padding: 26rpx; margin-bottom: 20rpx; }
+.match-switch { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.match-tags { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 14rpx; }
+button.match-tag { width: auto; margin: 0; background: var(--dark-inset, #edf3fa); color: var(--dark-text, #1b4166); }
+button.match-tag-active { background: #1b4166; color: #fff; }
+.match-loading { display: grid; min-height: 62vh; place-items: center; }
+.match-spinner {
+  box-sizing: border-box;
+  width: 48rpx;
+  height: 48rpx;
+  border: 5rpx solid var(--dark-inset, #dce7f1);
+  border-top-color: var(--dark-body, #2a5c82);
+  border-radius: 50%;
+  animation: match-spin .75s linear infinite;
+}
+@keyframes match-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .match-spinner { animation-duration: 2s; }
+}

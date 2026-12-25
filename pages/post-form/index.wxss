@@ -40,3 +40,6 @@
   .post-highlight-fields { border-color: var(--dark-border); }
   .post-highlight-heading { color: var(--dark-text); }
 }
+
+.draft-status { margin: 0 4rpx 18rpx; color: #61758b; font-size: 23rpx; }
+@media (prefers-color-scheme: dark) { .draft-status { color: var(--dark-muted); } }

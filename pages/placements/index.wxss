@@ -1,0 +1,17 @@
+.placement-card { padding: 24rpx; margin: 16rpx 0; overflow-wrap: anywhere; }
+.placement-heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.placement-heading .page-title, .placement-heading .field-label { margin: 0; }
+.placement-page-heading { margin-bottom: 22rpx; }
+.placement-footer { margin-top: 16rpx; font-size: 24rpx; color: var(--dark-body, #536981); }
+.placement-picker { display: flex; align-items: center; }
+.placement-time { display: grid; grid-template-columns: 3fr 2fr; gap: 12rpx; }
+.placement-search { display: grid; grid-template-columns: minmax(0, 1fr) 112rpx; gap: 14rpx; align-items: center; }
+button.placement-neutral.placement-search-button { width: 100%; height: 74rpx; padding: 0; border-radius: 14rpx; font-size: 25rpx; line-height: 74rpx; }
+.placement-option { padding: 14rpx 0; border-bottom: 1px solid var(--dark-border, #e6edf5); }
+.placement-selection, .placement-status { padding: 6rpx 10rpx; border-radius: 8rpx; background: var(--dark-inset, #edf3fa); color: var(--dark-text, #1b4166); font-size: 23rpx; }
+.placement-image { display: block; width: 100%; height: 256rpx; margin: 8rpx 0; border-radius: 12rpx; }
+.placement-image-actions { margin-top: 16rpx; }
+.placement-form-footer { margin-top: 24rpx; }
+button.placement-neutral, button.placement-primary { flex: none; width: auto; margin: 0; padding: 0 20rpx; }
+button.placement-neutral { color: var(--dark-text, #1b4166); background: var(--dark-inset, #edf3fa); }
+button.placement-primary { background: #1b4166; color: #fff; }

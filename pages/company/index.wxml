@@ -1,0 +1,86 @@
+<view class="prototype">
+  <view wx:if="{{company}}">
+    <view class="cover sticky-header">
+      <image wx:if="{{company.cover}}" class="cover-photo" src="{{company.cover}}" mode="aspectFill" />
+      <view class="grain"></view>
+      <prototype-inset navigation="{{true}}" />
+      <view class="cover-tools">
+        <button class="back" bindtap="goBack" aria-label="返回"><image class="ref-svg" src="/images/prototype/back.svg" /></button>
+        <text class="company-nav-title">企业主页</text>
+      </view>
+    </view>
+    <view class="prof"><view class="box">
+        <view class="hd">
+          <view class="lg logo-{{company.color || 'logistics'}}"><image wx:if="{{company.logo}}" class="ref-logo" src="{{company.logo}}" /><text wx:else>{{company.initials || '企'}}</text></view>
+          <view>
+            <view class="nm">{{company.name}} <text wx:if="{{company.verified !== false}}" class="vf">已认证</text><text wx:elif="{{company.unclaimed}}" class="vf pending">{{company.operating ? '我在代运营' : company.managed ? '平台协助对接' : '待认领'}}</text></view>
+            <view class="sub2">{{company.industry}}{{company.specialty ? ' · ' + company.specialty : ''}}{{company.foundedYear ? ' · 成立 ' + company.foundedYear + ' 年' : ''}}{{company.size ? ' · ' + company.size : ''}}</view>
+          </view>
+        </view>
+        <view class="stats">
+          <view class="ref-div"><text class="ref-b">{{company.viewCount || 0}}</text><text class="ref-span">主页浏览</text></view>
+          <view class="ref-div"><text class="ref-b">{{company.contactCount || 0}}</text><text class="ref-span">累计对接</text></view>
+          <view class="ref-div"><text class="ref-b">{{company.jobCount || 0}}</text><text class="ref-span">在招岗位</text></view>
+        </view>
+    </view></view>
+    <view class="company-content">
+      <view class="blk">
+        <view wx:if="{{company.managed}}" class="claim-strip">
+          <text>{{company.operating ? '你正在接收企业咨询' : '咨询由平台代收'}}</text>
+          <text wx:if="{{company.operating}}" bindtap="contactCompany" role="button">查看认领状态 ›</text>
+          <text wx:else bindtap="claim" role="button">我是负责人，申请认领 ›</text>
+        </view>
+        <view class="ref-h4">业务介绍</view>
+        <view class="ref-p">{{company.description || company.tagline}}</view>
+        <view wx:if="{{company.publicPhone}}" class="ref-p">手机号 {{company.publicPhone}}</view>
+        <view wx:if="{{company.businessTags.length}}" class="tags"><text wx:for="{{company.businessTags}}" wx:key="*this" class="ref-em">{{item}}</text></view>
+      </view>
+      <view class="blk" wx:if="{{company.qualifications.length}}">
+        <view class="ref-h4">企业资质</view>
+        <view class="cert" wx:for="{{company.qualifications}}" wx:key="name">
+          <view class="cert-title">{{item.name}}</view>
+          <view class="ref-p">{{item.holder === company.name ? '本企业' : '关联企业 · ' + item.holder}}</view>
+          <view class="cert-meta">{{item.number || '未提供编号'}} · {{item.validUntil ? '有效至 ' + item.validUntil : '未提供有效期'}}</view>
+        </view>
+      </view>
+      <view class="blk" wx:if="{{company.relatedEntities.length || company.affiliations.length}}">
+        <view class="ref-h4">关联企业与行业参与</view>
+        <view wx:for="{{company.relatedEntities}}" wx:key="name" class="ref-p">{{item.name}} · {{item.relationship}}</view>
+        <view wx:for="{{company.affiliations}}" wx:key="*this" class="ref-p">{{item}}</view>
+      </view>
+      <view class="blk" wx:if="{{company.contact.phone || company.contact.email || company.contact.wechat}}">
+        <view class="ref-h4">企业联系方式</view>
+        <view class="ref-p" wx:if="{{company.contact.phone}}"><text user-select>电话 {{company.contact.phone}}</text></view>
+        <view class="ref-p" wx:if="{{company.contact.email}}"><text user-select>邮箱 {{company.contact.email}}</text></view>
+        <view class="ref-p" wx:if="{{company.contact.wechat}}"><text user-select>微信 {{company.contact.wechat}}</text></view>
+      </view>
+      <view class="blk">
+        <view class="ref-h4">我们能提供 / 我们在找</view>
+        <view wx:for="{{activities}}" wx:key="id" class="off">
+          <view class="l"><view class="a">{{item.title}}</view><view class="b">{{item.description}}</view></view>
+          <view wx:if="{{!company.operating && (!company.unclaimed || company.managed)}}" class="go" data-id="{{item.id}}" data-post-id="{{item.postId}}" bindtap="openActivity" role="button">{{item.hiring ? '投递' : '对接'}}</view>
+        </view>
+        <view wx:if="{{!activities.length}}" class="ref-p">暂无相关业务</view>
+      </view>
+      <view class="blk">
+        <view class="ref-h4">企业动态</view>
+        <view wx:for="{{company.news}}" wx:key="title" class="ref-p company-update">{{item.date}} · {{item.title}}</view>
+        <view wx:if="{{company.update}}" class="ref-p company-update">{{company.update}}</view>
+        <navigator wx:for="{{company.recentPosts}}" wx:key="id" class="ref-p company-update company-post" url="/pages/detail/index?id={{item.id}}">{{item.title}} ›</navigator>
+        <view wx:if="{{!company.news.length && !company.update && !company.recentPosts.length}}" class="ref-p company-update">暂无动态</view>
+      </view>
+    </view>
+    <view class="actionbar">
+      <button class="ico {{saved ? 'is-saved' : ''}}" bindtap="toggleFavorite" aria-pressed="{{saved}}"><image class="ref-svg" src="/images/prototype/favorite{{saved ? '-active' : ''}}.svg" aria-hidden="true" /><text class="ref-span">{{saved ? '已收藏' : '收藏'}}</text></button>
+      <button class="ico" open-type="share"><image class="ref-svg" src="/images/prototype/share.svg" /><text class="ref-span">分享</text></button>
+      <view wx:if="{{company.unclaimed && !company.managed}}" class="main" bindtap="claim" role="button">我是负责人，申请认领</view>
+      <view wx:else class="main" bindtap="contactCompany" role="button">{{company.operating ? '代运营管理' : '发起对接'}}</view>
+    </view>
+  </view>
+  <block wx:else>
+    <prototype-inset navigation="{{true}}" />
+    <view wx:if="{{loading}}" class="ref-status">正在加载企业…</view>
+    <view wx:elif="{{error}}" class="ref-status" bindtap="reload">{{error}}，点此重试</view>
+    <view wx:else class="ref-status">企业主页暂不可查看 <text class="ref-utility" bindtap="goBack">返回</text></view>
+  </block>
+</view>

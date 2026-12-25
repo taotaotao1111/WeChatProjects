@@ -1,34 +1,147 @@
-<view class="screen">
-  <view wx:if="{{loading}}" class="surface empty">正在读取审核记录…</view>
-  <view wx:elif="{{error}}" class="surface empty">
-    <view class="empty-title">{{error}}</view>
-    <button class="empty-action" bindtap="reload">重试</button>
+<view class="screen ops-screen">
+  <view class="ops-summary">
+    <view class="ops-summary-copy">
+      <view class="ops-title">运营工作台</view>
+      <view class="ops-caption">待处理事项</view>
+    </view>
+    <view class="ops-total">{{loading || error ? '—' : total}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="ops-empty surface">正在读取运营记录…</view>
+  <view wx:elif="{{error}}" class="ops-empty surface">
+    <view>{{error}}</view>
+    <button size="mini" class="moderation-action ops-secondary" bindtap="reload">重试</button>
   </view>
   <block wx:else>
-    <view class="page-title">待审核认证</view>
-    <view wx:for="{{verifications}}" wx:key="id" class="surface moderation-card">
-      <view class="field-label">{{item.name}} · {{item.college}}</view>
-      <view>{{item.major}} · {{item.year}} 届 · {{item.degree}}</view>
-      <view class="moderation-actions">
-        <button size="mini" class="moderation-action moderation-action--secondary" data-id="{{item.id}}" data-type="verification" data-status="rejected"
-          bindtap="handleDecision" disabled="{{busy}}">不通过</button>
-        <button size="mini" class="primary-button moderation-action" data-id="{{item.id}}" data-type="verification" data-status="approved"
-          bindtap="handleDecision" disabled="{{busy}}">通过认证</button>
+    <view class="ops-tabs">
+      <view wx:for="{{sections}}" wx:key="id" class="ops-tab {{section === item.id ? 'ops-tab-active' : ''}}"
+        role="button" aria-label="{{item.key ? item.label + '，' + item.count + ' 项待处理' : item.label}}" data-id="{{item.id}}" bindtap="selectSection">
+        <text>{{item.label}}</text><text wx:if="{{item.key}}" class="ops-count">{{item.count}}</text>
       </view>
     </view>
-    <view wx:if="{{!verifications.length}}" class="surface empty">暂无待审核认证</view>
+    <view class="ops-section-title">{{sectionTitle}}</view>
+    <block wx:if="{{section === 'stats'}}">
+      <view wx:if="{{statsLoading}}" class="surface ops-empty">正在读取平台数据…</view>
+      <view wx:elif="{{statsError}}" class="surface ops-empty">
+        <view>{{statsError}}</view>
+        <button size="mini" class="moderation-action" bindtap="loadStats">重试</button>
+      </view>
+      <view wx:elif="{{stats}}" class="ops-metrics">
+        <view class="surface ops-metric"><text>{{stats.accounts}}</text><view>已保存资料的账号</view></view>
+        <view class="surface ops-metric"><text>{{stats.companies}}</text><view>已认证企业</view></view>
+        <view class="surface ops-metric"><text>{{stats.posts}}</text><view>有效发布</view></view>
+        <view class="surface ops-metric"><text>{{stats.conversations}}</text><view>私信会话</view></view>
+        <view class="surface ops-metric"><text>{{stats.recommendations}}</text><view>推荐记录</view></view>
+        <view class="surface ops-metric"><text>{{stats.recommendationClicks}}</text><view>推荐点击</view></view>
+        <view class="surface ops-metric"><text>{{stats.recommendationContacts}}</text><view>推荐后发起对接</view></view>
+      </view>
+    </block>
+    <block wx:elif="{{section === 'settings'}}">
+      <view wx:if="{{canManageAdmins}}" class="surface moderation-card">
+        <view class="field-label">管理员管理</view>
+        <view class="form-note">让对方在「我的」复制自己的账号编号，再粘贴到这里。</view>
+        <form class="admin-grant-form" bindsubmit="addAdmin">
+          <view class="admin-grant-controls">
+            <input class="field-control admin-grant-input" name="accountCode" maxlength="32" placeholder="粘贴对方的账号编号" disabled="{{adminBusy}}" />
+            <button class="moderation-action ops-primary admin-grant-submit" form-type="submit" disabled="{{adminBusy}}">添加</button>
+          </view>
+        </form>
+        <view wx:for="{{managedAdmins}}" wx:key="id" class="admin-grant-row">
+          <text>{{item.name}}</text>
+          <button size="mini" class="moderation-action moderation-action--secondary" bindtap="removeAdmin"
+            data-id="{{item.id}}" data-name="{{item.name}}" disabled="{{adminBusy}}">移除</button>
+        </view>
+        <view wx:if="{{adminError}}" class="form-error">{{adminError}}</view>
+      </view>
+      <view wx:if="{{canSeedPreview}}" class="surface moderation-card">
+        <view class="field-label">体验版样例</view>
+        <button size="mini" class="moderation-action" bindtap="seedPreview" disabled="{{seedingPreview}}">写入云端样例</button>
+        <view wx:if="{{previewResult}}">{{previewResult}}</view>
+      </view>
+    </block>
+    <block wx:elif="{{section === 'company'}}">
+      <navigator class="surface moderation-card import-link" url="/pages/company-import/index">企业资料库 · 批量导入与认领进度 ›</navigator>
+      <view wx:if="{{claimResolved}}" class="form-note">所选企业已无待审认领申请</view>
+      <view wx:for="{{companyApplications}}"  wx:key="id" class="surface moderation-card">
+        <view wx:if="{{item.focused}}" class="form-note">当前选择的认领申请</view>
+        <view class="field-label">{{item.importId ? '认领申请 · ' : ''}}{{item.name}} · {{item.industry}} · {{item.district}}</view>
+        <view>统一社会信用代码 {{item.licenseNumber}}</view>
+        <view>{{item.alumniRelation}}</view>
+        <view>{{item.tagline}}</view>
+        <button size="mini" class="moderation-action ops-secondary ops-evidence" data-id="{{item.id}}" bindtap="viewEvidence">查看证明材料</button>
+        <view class="moderation-actions">
+          <button size="mini" class="moderation-action" data-id="{{item.id}}" data-type="company" data-status="supplement" bindtap="handleDecision" disabled="{{busy}}">待补充</button>
+          <button size="mini" class="moderation-action" data-id="{{item.id}}" data-type="company" data-status="rejected" bindtap="handleDecision" disabled="{{busy}}">驳回</button>
+          <button size="mini" class="moderation-action ops-primary" data-id="{{item.id}}" data-type="company" data-status="approved" bindtap="handleDecision" disabled="{{busy}}">{{item.importId ? '通过并移交' : '通过认证'}}</button>
+        </view>
+      </view>
+      <view wx:if="{{!companyApplications.length}}" class="surface ops-empty">暂无待审核企业</view>
+    </block>
+    <block wx:elif="{{section === 'post'}}">
+      <view wx:if="{{pendingPosts.length}}" class="ops-batch">
+        <text class="ops-batch-label">{{selectedCount ? '已选 ' + selectedCount + ' 条' : '可选择多条内容'}}</text>
+        <button size="mini" class="moderation-action ops-secondary" bindtap="togglePostSelection" disabled="{{busy}}">{{selectedCount ? '取消选择' : '全选本批'}}</button>
+        <button size="mini" class="moderation-action ops-primary" data-status="approved" bindtap="reviewSelected" disabled="{{busy || !selectedCount}}">批量通过</button>
+        <button size="mini" class="moderation-action ops-secondary" data-status="rejected" bindtap="reviewSelected" disabled="{{busy || !selectedCount}}">批量驳回</button>
+      </view>
+      <view wx:for="{{pendingPosts}}" wx:key="id" class="surface moderation-card">
+        <view class="ops-post-heading">
+          <checkbox-group data-id="{{item.id}}" bindchange="selectPost">
+            <checkbox value="{{item.id}}" checked="{{selectedPosts[item.id]}}" disabled="{{busy}}" color="#1b4166" aria-label="选择{{item.title}}" />
+          </checkbox-group>
+          <navigator class="field-label" url="/pages/detail/index?id={{item.id}}">{{item.label}} · {{item.title}} ›</navigator>
+        </view>
+        <view>{{item.description}}</view>
+        <view class="moderation-actions">
+          <button size="mini" class="moderation-action" data-id="{{item.id}}" data-type="post" data-status="rejected" bindtap="handleDecision" disabled="{{busy}}">驳回</button>
+          <button size="mini" class="moderation-action ops-primary" data-id="{{item.id}}" data-type="post" data-status="approved" bindtap="handleDecision" disabled="{{busy}}">通过</button>
+        </view>
+      </view>
+      <view wx:if="{{!pendingPosts.length}}" class="surface ops-empty">暂无待审核内容</view>
+    </block>
+    <block wx:elif="{{section === 'verification'}}">
+      <view wx:for="{{verifications}}" wx:key="id" class="surface moderation-card">
+        <view class="field-label">{{item.name}} · {{item.college}}</view>
+        <view>{{item.major}} · {{item.year}} 届 · {{item.degree}}</view>
+        <view class="moderation-actions">
+          <button size="mini" class="moderation-action moderation-action--secondary" data-id="{{item.id}}" data-type="verification" data-status="rejected"
+            bindtap="handleDecision" disabled="{{busy}}">不通过</button>
+          <button size="mini" class="moderation-action ops-primary" data-id="{{item.id}}" data-type="verification" data-status="approved"
+            bindtap="handleDecision" disabled="{{busy}}">{{item.importId ? '通过并移交' : '通过认证'}}</button>
+        </view>
+      </view>
+      <view wx:if="{{!verifications.length}}" class="surface ops-empty">暂无待审核认证</view>
 
-    <view class="page-title moderation-heading">待处理举报</view>
-    <view wx:for="{{reports}}" wx:key="id" class="surface moderation-card">
-      <navigator class="field-label" url="/pages/detail/index?id={{item.postId}}">{{item.title}} ›</navigator>
-      <view>{{item.reason}}</view>
-      <view class="moderation-actions">
-        <button wx:if="{{item.status !== 'withdrawing'}}" size="mini" class="moderation-action moderation-action--secondary" data-id="{{item.id}}" data-type="report" data-status="dismissed"
-          bindtap="handleDecision" disabled="{{busy}}">驳回举报</button>
-        <button size="mini" class="primary-button moderation-action" data-id="{{item.id}}" data-type="report" data-status="withdrawn"
-          bindtap="handleDecision" disabled="{{busy}}">{{item.status === 'withdrawing' ? '继续下架' : '下架信息'}}</button>
+    </block>
+    <block wx:elif="{{section === 'promotion'}}">
+      <navigator class="surface moderation-card" url="/pages/placements/index">
+        <view class="field-label">Banner 与置顶排期 ›</view>
+        <view class="form-note">设置投放时间、上下架，查看曝光和点击</view>
+      </navigator>
+      <view wx:for="{{promotionInquiries}}" wx:key="id" class="surface moderation-card">
+        <view class="field-label">{{item.companyName}} · {{item.placement}}</view>
+        <view>{{item.note}}</view>
+        <button size="mini" class="moderation-action" data-id="{{item.id}}" data-type="promotion" bindtap="handleDecision" disabled="{{busy}}">标记已跟进</button>
       </view>
-    </view>
-    <view wx:if="{{!reports.length}}" class="surface empty">暂无待处理举报</view>
+      <view wx:if="{{!promotionInquiries.length}}" class="surface ops-empty">暂无待跟进咨询</view>
+      <view wx:if="{{promotionHistory.length}}" class="ops-section-title">最近 20 条已跟进</view>
+      <view wx:for="{{promotionHistory}}" wx:key="id" class="surface moderation-card">
+        <view class="field-label">{{item.companyName || '企业已不可用'}} · {{item.placement}}</view>
+        <view>{{item.note}}</view>
+        <view class="form-note">{{item.followUpNote || '已标记跟进'}}</view>
+      </view>
+    </block>
+    <block wx:elif="{{section === 'report'}}">
+      <view wx:for="{{reports}}" wx:key="id" class="surface moderation-card">
+        <navigator class="field-label" url="/pages/detail/index?id={{item.postId}}">{{item.title}} ›</navigator>
+        <view>{{item.reason}}</view>
+        <view class="moderation-actions">
+          <button wx:if="{{item.status !== 'withdrawing'}}" size="mini" class="moderation-action moderation-action--secondary" data-id="{{item.id}}" data-type="report" data-status="dismissed"
+            bindtap="handleDecision" disabled="{{busy}}">驳回举报</button>
+          <button size="mini" class="moderation-action ops-primary" data-id="{{item.id}}" data-type="report" data-status="withdrawn"
+            bindtap="handleDecision" disabled="{{busy}}">{{item.status === 'withdrawing' ? '继续下架' : '下架信息'}}</button>
+        </view>
+      </view>
+      <view wx:if="{{!reports.length}}" class="surface ops-empty">暂无待处理举报</view>
+    </block>
   </block>
 </view>

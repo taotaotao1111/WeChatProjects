@@ -11,7 +11,7 @@ function failure(statusCode, message) {
 }
 
 function parseBody(event) {
-  if (typeof event.body !== 'string' || event.body.length > 245760) return null;
+  if (typeof event.body !== 'string' || event.body.length > 2300000) return null;
   const body = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body;
   try {
     const request = JSON.parse(body);
@@ -26,7 +26,12 @@ async function handleHttp(event, dispatch) {
   const request = parseBody(event);
   if (!request || typeof request.action !== 'string') return failure(400, '请求格式无效');
   const { code, action, payload } = request;
-  if (action !== 'saveAccountProfile' && event.body.length > 16384) return failure(400, '请求格式无效');
+  const size = event.isBase64Encoded ? Buffer.from(event.body, 'base64').length : Buffer.byteLength(event.body);
+  const imageLimits = { imagePart: 92000, importCompany: 350000, saveAccountProfile: 245760, applyCompany: 400000, updateCompany: 400000, publishAs: 1700000, addPlacement: 245760 };
+  const limit = Object.hasOwn(imageLimits, action) ? imageLimits[action] : 16384;
+  if (size > limit) return failure(400, '请求内容太大');
+  // This action authenticates with a short-lived, single-upload capability.
+  if (action === 'imagePart') return json(200, await dispatch({action,payload}, null));
   if (typeof code !== 'string' || !code.trim() || code.length > 256) {
     return failure(401, '微信登录失败，请重试');
   }

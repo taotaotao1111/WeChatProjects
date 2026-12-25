@@ -1,0 +1,1 @@
+<view style="height: {{height || (navigation ? 68 : 24)}}px" aria-hidden="true"></view>

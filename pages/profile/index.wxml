@@ -1,17 +1,107 @@
-<view class="screen tab-screen">
-  <view wx:if="{{author && !editingAccount}}" class="profile-card">
-    <image wx:if="{{author.avatarSrc}}" class="profile-avatar" src="{{author.avatarSrc}}" mode="aspectFill" />
-    <view wx:else class="profile-avatar">{{author.initial}}</view>
-    <view class="profile-identity">
-      <view class="profile-name">{{author.name}}</view>
-      <view class="profile-bio">{{author.profile}}</view>
-      <view class="profile-bio">{{author.role}}</view>
+<template name="profile-icon">
+  <view class="ic"><image class="ref-svg" src="/images/prototype/{{icon}}.svg" /></view>
+</template>
+<template name="company-logo">
+  <view class="{{className}} logo-logistics"><image wx:if="{{company.logo}}" class="ref-logo" src="{{company.logo}}" /><text wx:else>{{company.initials || '企'}}</text></view>
+</template>
+
+<view class="prototype prototype-tab">
+  <block wx:if="{{identity === 'company'}}">
+    <view class="me-top me-company-top sticky-header">
+      <prototype-inset navigation="{{true}}" />
+      <view class="me-card">
+        <template is="company-logo" data="{{company: shownCompany, className: 'av'}}" />
+        <view class="me-details">
+          <view class="n">企业主视角</view>
+          <view class="me-meta"><text class="identity-badge">管理员</text><text class="me-subtitle">{{shownCompany.fullName || shownCompany.name || '未入驻'}}</text></view>
+        </view>
+        <view class="me-actions">
+          <button class="identity-toggle" data-identity="personal" bindtap="chooseIdentity" aria-label="切换到个人版">个人版 <text class="toggle-icon">⇄</text></button>
+        </view>
+      </view>
     </view>
-    <button wx:if="{{usingCloud}}" size="mini" class="profile-edit-account" bindtap="openAccount">
-      {{author.personalized ? '编辑资料' : '完善资料'}}
-    </button>
-  </view>
-  <view wx:elif="{{editingAccount}}" class="surface profile-account-card">
+    <view wx:if="{{shownCompany}}" class="biz-card">
+      <view class="hd">
+        <template is="company-logo" data="{{company: shownCompany, className: 'lg'}}" />
+        <view>
+          <view class="nm">{{shownCompany.name}} <text wx:if="{{shownCompany.status === 'approved'}}" class="vf">已认证</text></view>
+          <view class="sub">{{shownCompany.preview ? '本周数据 · 周一更新' : '近 7 天'}}</view>
+        </view>
+      </view>
+      <view class="kpi">
+        <view class="ref-div"><text class="ref-b">{{shownDashboard.views || 0}}</text><text class="ref-span">主页浏览</text></view>
+        <view class="ref-div"><text class="ref-b">{{shownDashboard.contacts || 0}}</text><text class="ref-span">发起对接</text></view>
+        <view class="ref-div"><text class="ref-b">{{shownDashboard.favorites || 0}}</text><text class="ref-span">新增收藏</text></view>
+      </view>
+    </view>
+    <view class="list">
+      <navigator wx:if="{{isAdmin}}" class="li" url="/pages/company-import/index">
+        <template is="profile-icon" data="{{icon: 'manage-company'}}" /><text class="t">企业资料库</text><text class="v">代运营与认领</text><view class="ar"></view>
+      </navigator>
+      <navigator class="li" url="{{company.status === 'approved' ? '/pages/company-verify/index?edit=1' : '/pages/company-verify/index'}}">
+        <template is="profile-icon" data="{{icon: 'manage-company'}}" /><text class="t">企业主页管理</text>
+        <text class="v">{{shownCompany.preview ? '完善度 80%' : company.status === 'approved' ? '编辑资料' : '查看认证'}}</text><view class="ar"></view>
+      </navigator>
+      <view class="li" bindtap="scrollToCompanyPosts" role="button">
+        <template is="profile-icon" data="{{icon: 'manage-post'}}" /><text class="t">发布管理</text>
+        <text class="v">{{shownCompany.preview ? '4 条在架' : activeCompanyCount + ' 条在架'}}</text><view class="ar"></view>
+      </view>
+      <view class="li" bindtap="openPromotionCenter" role="button">
+        <template is="profile-icon" data="{{icon: 'promotion'}}" /><text class="t">推广中心</text><text class="vip">置顶 / Banner</text><view class="ar"></view>
+      </view>
+      <navigator class="li" open-type="switchTab" url="/pages/messages/index">
+        <template is="profile-icon" data="{{icon: 'biz-contact'}}" /><text class="t">对接记录</text>
+        <text class="v">{{shownCompany.preview ? '2 条未读' : ''}}</text><view class="ar"></view>
+      </navigator>
+      <navigator wx:if="{{isAdmin}}" class="li" url="/pages/moderation/index">
+        <template is="profile-icon" data="{{icon: 'ops-workbench'}}" /><text class="t">运营工作台</text><view class="ar"></view>
+      </navigator>
+      <navigator wx:if="{{company && company.status !== 'approved'}}" class="li" url="/pages/company-verify/index">
+        <template is="profile-icon" data="{{icon: 'company-verification'}}" /><text class="t">企业认证</text>
+        <text class="v">{{company.status === 'pending' ? '审核中' : company.status === 'supplement' ? '待补充' : company.status === 'expired' ? '已到期' : '未通过'}}</text><view class="ar"></view>
+      </navigator>
+    </view>
+    <view class="sec-t" id="company-posts"><view class="ref-h4">我的企业内容</view><text class="ref-span" bindtap="moreCompany" role="button">全部 ›</text></view>
+    <view class="list list-flush">
+      <view wx:for="{{shownCompanyPosts}}" wx:key="id" class="li" data-id="{{item.id}}" bindtap="openCompanyPost" role="button">
+        <template is="profile-icon" data="{{icon: index ? 'biz-job' : 'biz-post'}}" /><text class="t">{{item.title}}</text>
+        <text class="v {{item.pinned ? 'gold-ink' : ''}}">{{item.pinned ? '置顶中' : item.withdrawn ? '已下架' : item.reviewStatus === 'pending' ? '审核中' : item.reviewStatus === 'rejected' ? '未通过' : item.expired ? '已到期' : '展示中'}}</text><view class="ar"></view>
+      </view>
+    </view>
+    <view wx:if="{{companyLoading && company}}" class="ref-status">正在读取企业资料…</view>
+    <view wx:elif="{{companyError && company}}" class="ref-status" bindtap="retryCompany">{{companyError}}，点击重试</view>
+    <view wx:elif="{{!shownCompanyPosts.length && !companyLoading}}" class="ref-status">暂无企业发布</view>
+  </block>
+  <block wx:else>
+    <view class="me-top sticky-header">
+      <prototype-inset navigation="{{true}}" />
+      <view wx:if="{{!profileReady}}" class="me-card profile-loading-card">
+        <view class="av profile-loading-avatar" aria-hidden="true"></view>
+        <view class="me-details">
+          <view class="n">{{loadFailed ? '资料加载失败' : '正在加载资料…'}}</view>
+        </view>
+      </view>
+      <view wx:else class="me-card">
+        <image wx:if="{{author.avatarSrc}}" class="av" src="{{author.avatarSrc}}" mode="aspectFill" />
+        <view wx:else class="av">{{author.initial || '校'}}</view>
+        <view class="me-details">
+          <view class="n">{{author.name || '校友用户'}}</view>
+          <view class="me-meta">
+            <text wx:if="{{verification.status === 'approved'}}" class="identity-badge">已认证校友</text>
+            <text class="me-subtitle">{{author.profile}}</text>
+          </view>
+        </view>
+        <view class="me-actions">
+          <button class="identity-toggle" data-identity="company" bindtap="chooseIdentity" aria-label="切换到企业版">企业版 <text class="toggle-icon">⇄</text></button>
+          <button wx:if="{{usingCloud}}" class="edit" bindtap="openAccount">编辑资料</button>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!profileReady && loadFailed}}" class="ref-status">
+      <button size="mini" class="profile-retry" bindtap="retryProfile">重试</button>
+    </view>
+    <block wx:if="{{profileReady}}">
+  <view wx:if="{{editingAccount}}" class="surface profile-account-card">
     <form class="profile-account-form" bindsubmit="saveAccount">
       <view class="profile-account-title">编辑资料</view>
       <button class="profile-avatar-picker" open-type="chooseAvatar" bindchooseavatar="chooseAvatar"
@@ -36,56 +126,51 @@
       </view>
     </form>
   </view>
-  <view wx:if="{{loadFailed}}" class="surface empty">暂时无法读取记录，请稍后重试。</view>
-  <block wx:else>
-    <view class="surface profile-menu">
-      <navigator class="profile-row" url="/pages/verify/index">
-        <text class="profile-row-label">校友身份认证</text>
-        <text>{{!verification ? '去认证' : verification.status === 'approved' ? '已认证' : verification.status === 'rejected' ? '未通过' : '待审核'}} ›</text>
+
+    <view class="list personal-menu">
+      <navigator class="li" url="/pages/verify/index">
+        <template is="profile-icon" data="{{icon: 'verification'}}" /><text class="t">校友身份认证</text>
+        <text class="v {{verification.status === 'approved' ? 'green-ink' : ''}}">{{verification.status === 'approved' ? '已认证' : verification.status === 'pending' ? '待审核' : '去认证'}}</text><view class="ar"></view>
       </navigator>
-      <view class="profile-row" aria-role="button" hover-class="profile-row--pressed" bindtap="openRequests">
-        <text class="profile-row-label">联系记录</text>
-        <text>{{requestCount}} 条已发出 ›</text>
+      <view class="li" bindtap="openRequests" role="button">
+        <template is="profile-icon" data="{{icon: 'contact'}}" /><text class="t">对接记录</text><text class="v">{{requestCount}} 条已发出</text><view class="ar"></view>
       </view>
-      <navigator wx:if="{{isAdmin}}" class="profile-row" url="/pages/moderation/index">
-        <text class="profile-row-label">认证与举报处理</text>
-        <text>进入 ›</text>
+      <view class="li" data-identity="company" bindtap="chooseIdentity" role="button">
+        <template is="profile-icon" data="{{icon: 'my-company'}}" /><text class="t">我的企业</text><text class="v">{{company.status === 'approved' ? '已入驻' : '未入驻'}}</text><view class="ar"></view>
+      </view>
+      <navigator wx:if="{{usingCloud}}" class="li" url="/pages/match-profile/index">
+        <template is="profile-icon" data="{{icon: 'match-profile'}}" /><text class="t">我的需求画像</text><view class="ar"></view>
+      </navigator>
+      <navigator wx:if="{{usingCloud}}" class="li" url="/pages/report-history/index">
+        <template is="profile-icon" data="{{icon: 'report-history'}}" /><text class="t">我的举报</text><view class="ar"></view>
+      </navigator>
+      <view wx:if="{{usingCloud}}" class="li" bindtap="copyAdminAccountCode" role="button">
+        <template is="profile-icon" data="{{icon: 'account-code'}}" /><text class="t">我的账号编号</text>
+        <text class="v">{{adminAccountCode ? '复制' : '请先保存昵称'}}</text><view class="ar"></view>
+      </view>
+      <navigator wx:if="{{isAdmin}}" class="li" url="/pages/moderation/index">
+        <template is="profile-icon" data="{{icon: 'ops-workbench'}}" /><text class="t">运营工作台</text><view class="ar"></view>
       </navigator>
     </view>
-    <view class="profile-heading">
-      <view class="profile-title">我的发布</view>
-      <text class="profile-note">{{publications.length}} 条</text>
-    </view>
-    <view wx:for="{{publications}}" wx:key="id" class="surface application">
-      <navigator url="/pages/detail/index?id={{item.id}}">
-        <view class="application-top">
-          <text class="pill pill--{{item.kind}}">{{item.label}}</text>
-          <text class="profile-note">{{item.withdrawn ? '已下架' : item.completionLabel || (item.expired ? '已到期' : '已发布')}}</text>
-        </view>
-        <view class="application-title">{{item.title}}</view>
-        <view wx:if="{{item.expiryText}}" class="publication-expiry">{{item.expired ? '到期于 ' : '有效至 '}}{{item.expiryText}}</view>
-      </navigator>
-      <view wx:if="{{!item.withdrawn && !item.completionLabel}}" class="publication-actions">
-        <navigator wx:if="{{!item.expired}}" class="publication-action" url="/pages/post-form/index?id={{item.id}}">编辑</navigator>
-        <button size="mini" class="publication-action publication-action--manage" bindtap="managePublication"
-          data-id="{{item.id}}" disabled="{{managing}}">管理 ›</button>
+    <view class="sec-t"><view class="ref-h4">我的发布</view><text class="ref-span">{{publications.length}} 条</text></view>
+    <view class="list list-flush">
+      <view wx:for="{{publications}}" wx:key="id" class="li" data-id="{{item.id}}" bindtap="openPersonalPost" role="button">
+        <template is="profile-icon" data="{{icon: item.kind === 'request' ? 'request' : 'post'}}" />
+        <text class="t">{{item.shortTitle || item.title}}</text><text class="v">{{item.previewStatus || (item.withdrawn ? '已下架' : item.reviewStatus === 'pending' ? '审核中' : item.reviewStatus === 'rejected' ? '未通过' : item.expired ? '已到期' : '展示中')}}</text><view class="ar"></view>
       </view>
     </view>
-    <view wx:if="{{!publications.length}}" class="surface profile-empty">
-      <text>还没有发布过校友信息。</text>
-      <navigator url="/pages/publish/index" open-type="switchTab">去发布 ›</navigator>
+    <view wx:if="{{publicationsHasMore}}" class="ref-status" data-kind="publications" bindtap="loadMore">加载更多发布</view>
+    <view class="sec-t"><view class="ref-h4">我的收藏</view><text class="ref-span">{{favorites.length + savedExampleCompanies.length}} 条</text></view>
+    <view wx:if="{{favorites.length || savedExampleCompanies.length}}" class="list list-flush">
+      <navigator wx:for="{{favorites}}" wx:key="id" class="li" url="/pages/detail/index?id={{item.id}}">
+        <template is="profile-icon" data="{{icon: 'post'}}" /><text class="t">{{item.title}}</text><view class="ar"></view>
+      </navigator>
+      <navigator wx:for="{{savedExampleCompanies}}" wx:key="id" class="li" url="/pages/company/index?id={{item.id}}">
+        <template is="profile-icon" data="{{icon: 'my-company'}}" /><text class="t">{{item.name}}</text><view class="ar"></view>
+      </navigator>
     </view>
-    <view class="profile-heading">
-      <view class="profile-title">我的收藏</view>
-      <text class="profile-note">{{favorites.length}} 条</text>
-    </view>
-    <navigator wx:for="{{favorites}}" wx:key="id" class="surface application" url="/pages/detail/index?id={{item.id}}">
-      <view class="application-top">
-        <text class="pill pill--{{item.kind}}">{{item.label}}</text>
-        <text class="profile-note">{{item.completionLabel || (item.expired ? '已到期' : '查看详情 ›')}}</text>
-      </view>
-      <view class="application-title">{{item.title}}</view>
-    </navigator>
-    <view wx:if="{{!favorites.length}}" class="surface profile-empty">收藏的信息会显示在这里。</view>
+    <view wx:else class="empty">收藏的企业与信息会显示在这里。<navigator class="ref-a" url="/pages/index/index" open-type="switchTab">去看看</navigator></view>
+    <view wx:if="{{favoritesHasMore}}" class="ref-status" data-kind="favorites" bindtap="loadMore">加载更多收藏</view>
+    </block>
   </block>
 </view>

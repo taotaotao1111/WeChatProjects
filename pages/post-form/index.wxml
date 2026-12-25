@@ -6,6 +6,10 @@
       <text class="pill pill--{{kind}}">{{kind === 'opportunity' ? '资源' : '需求'}}</text>
     </view>
     <form bindsubmit="submit">
+      <view class="local-draft">
+        <view aria-role="status">{{draftStatus || '文字和选项自动保存'}} · 仅当前设备可见</view>
+        <button wx:if="{{draftStatus}}" class="local-draft-clear" bindtap="discardDraft" disabled="{{busy || submitting}}">清空草稿</button>
+      </view>
       <view class="surface form-card">
         <view class="field">
           <view class="field-label">分类<text class="field-required">*</text></view>
@@ -15,7 +19,7 @@
         </view>
         <view class="field">
           <label for="post-title" class="field-label">信息标题<text class="field-required">*</text></label>
-          <input id="post-title" class="field-control" name="title" maxlength="40" value="{{title}}"
+          <input id="post-title" class="field-control" name="title" maxlength="40" value="{{title}}" bindinput="onTitleInput"
             placeholder="{{kind === 'opportunity' ? '例如：上海团队招前端实习生' : '例如：想请校友帮忙看看简历'}}"
             placeholder-class="field-input-placeholder" />
         </view>

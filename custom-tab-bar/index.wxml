@@ -1,17 +1,13 @@
 <view class="bottom-tabs" aria-label="底部导航">
-  <button wx:for="{{tabs}}" wx:key="route" class="bottom-tab {{selectedRoute === item.route ? 'bottom-tab--selected' : ''}}"
+  <button wx:for="{{tabs}}" wx:key="route" class="bottom-tab {{selectedRoute === item.route ? 'selected' : ''}} {{item.icon === 'publish' ? 'center' : ''}}"
     bindtap="switchTab" data-route="{{item.route}}" aria-pressed="{{selectedRoute === item.route}}">
-    <view wx:if="{{item.icon === 'publish'}}" class="publish-badge">
-      <view class="publish-logo" aria-hidden="true">
-        <image class="publish-logo-sheet" src="/images/whut-emblem.png" mode="scaleToFill" />
-      </view>
+    <view wx:if="{{item.icon === 'publish'}}" class="plus">
+      <image class="plus-image" src="/images/prototype/tab-publish.svg" aria-hidden="true" />
     </view>
     <view wx:else class="tab-icon-wrap">
-      <image class="tab-icon"
-        src="/images/icons/alumni-{{item.icon}}{{selectedRoute === item.route ? '-active' : ''}}.png" aria-hidden="true" />
-      <text wx:if="{{item.icon === 'messages' && pendingContactCount > 0}}" class="tab-count"
-        aria-label="{{pendingContactCount}} 条待处理申请">{{pendingContactCount > 99 ? '99+' : pendingContactCount}}</text>
+      <image class="tab-image" src="/images/prototype/tab-{{item.icon}}{{selectedRoute === item.route ? '-active' : ''}}.svg" aria-hidden="true" />
+      <text wx:if="{{item.icon === 'messages' && (pendingContactCount + directUnreadCount) > 0}}" class="tab-count">{{pendingContactCount + directUnreadCount > 99 ? '99+' : pendingContactCount + directUnreadCount}}</text>
     </view>
-    <text class="tab-label">{{item.label}}</text>
+    <text>{{item.label}}</text>
   </button>
 </view>

@@ -1,0 +1,10 @@
+.report-receipt { margin-bottom: 16rpx; padding: 22rpx 24rpx; }
+.report-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14rpx; }
+.report-heading .field-label, .report-reason { overflow-wrap: anywhere; }
+.report-status { flex: none; padding: 4rpx 12rpx; border-radius: 10rpx; color: #245277; background: #edf3fa; font-size: 21rpx; }
+.report-reason { margin-top: 12rpx; }
+.report-date { margin-top: 10rpx; color: #62768c; font-size: 22rpx; }
+@media (prefers-color-scheme: dark) {
+  .report-date { color: var(--dark-body); }
+  .report-status { color: var(--dark-text); background: var(--dark-inset); }
+}

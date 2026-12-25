@@ -1,0 +1,8 @@
+@import "../../common/prototype.wxss";
+
+.prototype .secondary-chips { padding-top: 17rpx; }
+
+.prototype .company-directory-header { padding-bottom: 6rpx; background: var(--bg); }
+.prototype .chips.industry-list { width: max-content; display: inline-flex; white-space: nowrap; overflow: visible; }
+.prototype .industry-list .chip { flex-shrink: 0; }
+.claim-tag { color: #966727; font-size: 21rpx; background: #fff6e6; padding: 4rpx 10rpx; border-radius: 8rpx; }

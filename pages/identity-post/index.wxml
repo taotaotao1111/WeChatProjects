@@ -1,0 +1,47 @@
+<import src="../../common/image-status.wxml" />
+<view class="screen">
+  <view wx:if="{{loading}}" class="surface empty">正在读取发布身份…</view>
+  <block wx:elif="{{type}}">
+    <view class="page-title">{{type}}</view>
+    <view class="page-intro">{{companyName ? companyName + ' · 企业名义' : '个人名义'}}</view>
+    <view wx:if="{{application}}" class="surface form-card">
+      <view class="field-label">原简章投递信息 · 仅你可见</view>
+      <view class="form-note"><text user-select>{{application}}</text> {{materialNote}}</view>
+      <view class="form-note">默认使用站内私信。请确认岗位仍在招聘，核对正文后再提交审核。</view>
+    </view>
+    <form bindsubmit="submit">
+      <view class="local-draft">
+        <view aria-role="status">{{draftStatus || '文字和选项自动保存'}} · 图片需重新选择</view>
+        <button wx:if="{{draftStatus}}" class="local-draft-clear" bindtap="discardDraft" disabled="{{busy || submitting}}">清空草稿</button>
+      </view>
+      <view class="surface form-card">
+        <view class="field"><label for="title" class="field-label">标题</label><input id="title" class="field-control" name="title" maxlength="30" value="{{title}}" data-field="title" bindinput="input" /></view>
+        <view class="field"><label for="description" class="field-label">正文</label><textarea id="description" class="field-control field-textarea" name="description" maxlength="{{descriptionMax}}" value="{{description}}" data-field="description" bindinput="input" /></view>
+        <view class="field">
+          <view class="field-label">图片 {{imagePaths.length}} / 9</view><view class="photo-hint">选图后自动上传，未提交的图片将自动清理。</view>
+          <view class="identity-images">
+            <view wx:for="{{postUploads}}" wx:key="key">
+              <image src="{{imagePaths[index]}}" mode="aspectFill" />
+              <template is="image-status" data="{{job: item}}" />
+              <button size="mini" data-index="{{index}}" bindtap="removeImage" disabled="{{busy}}">移除</button>
+            </view>
+          </view>
+          <button wx:if="{{imagePaths.length < 9}}" size="mini" bindtap="pickImages" disabled="{{busy}}">添加图片</button>
+          <view wx:if="{{imageErrors.post}}" class="image-picker-error">{{imageErrors.post}}</view>
+        </view>
+        <view class="field-pair">
+          <view class="field"><view class="field-label">行业</view><picker range="{{industries}}" value="{{industryIndex}}" data-field="industryIndex" bindchange="select"><view class="field-control field-select">{{industries[industryIndex]}} ▾</view></picker></view>
+          <view class="field"><view class="field-label">地区</view><picker range="{{districts}}" value="{{districtIndex}}" data-field="districtIndex" bindchange="select"><view class="field-control field-select">{{districts[districtIndex]}} ▾</view></picker></view>
+        </view>
+        <view wx:if="{{companyName}}" class="field"><label for="tags" class="field-label">业务标签</label><input id="tags" class="field-control" name="businessTags" maxlength="120" value="{{businessTags}}" data-field="businessTags" bindinput="input" placeholder="最多 6 个，以逗号分隔" /></view>
+        <view class="field"><label for="post-phone" class="field-label">手机号（选填，脱敏展示）</label><input id="post-phone" class="field-control" name="phone" data-field="phone" bindinput="input" value="{{phone}}" type="number" maxlength="11" placeholder="留空使用站内联系申请" /></view>
+        <view class="field"><view class="field-label">有效期</view><picker range="{{daysLabels}}" value="{{daysIndex}}" data-field="daysIndex" bindchange="select"><view class="field-control field-select">{{daysLabels[daysIndex]}} ▾</view></picker></view>
+      </view>
+      <view wx:if="{{companyName}}" class="form-note">提交后由运营人工审核，通过后开始计算有效期。</view>
+      <view wx:if="{{error}}" class="form-error">{{error}}</view>
+      <view class="form-note">JPG、PNG、WebP，单张最多 30 MB，超过 5 MB 自动压缩</view>
+      <button class="primary-button" loading="{{busy}}" form-type="submit" disabled="{{busy || uploadStatus}}">{{uploadStatus || (companyName ? '提交审核' : '发布')}}</button>
+    </form>
+  </block>
+  <view wx:else class="surface empty">{{error}}</view>
+</view>

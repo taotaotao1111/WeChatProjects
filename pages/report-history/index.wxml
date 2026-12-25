@@ -1,0 +1,17 @@
+<view class="screen">
+  <view wx:for="{{items}}" wx:key="id" class="surface report-receipt">
+    <view class="report-heading">
+      <view class="field-label">{{item.title}}</view>
+      <text class="report-status">{{item.statusText}}</text>
+    </view>
+    <view class="report-reason">{{item.reason}}</view>
+    <view class="report-date">{{item.reviewedAt ? '处理于' : '提交于'}} {{item.date}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="empty">正在读取…</view>
+  <view wx:elif="{{error}}" class="surface empty">
+    <view>{{error}}</view>
+    <button size="mini" class="empty-action" bindtap="retry">重试</button>
+  </view>
+  <view wx:elif="{{!items.length}}" class="surface empty">暂无举报记录</view>
+  <button wx:elif="{{hasMore}}" size="mini" class="empty-action" bindtap="loadMore">加载更多</button>
+</view>

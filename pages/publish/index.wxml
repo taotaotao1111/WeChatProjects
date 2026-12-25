@@ -1,22 +1,34 @@
-<view class="screen tab-screen">
-  <view class="page-title">发布校友信息</view>
-  <view class="page-intro">你今天想分享什么，或需要什么帮助？</view>
-  <navigator class="surface publish-option" url="/pages/post-form/index?kind=opportunity">
-    <view class="publish-top">
-      <view class="publish-icon">＋</view>
-      <text class="pill pill--opportunity">资源提供</text>
+<view class="prototype prototype-tab">
+  <view class="pub-navbar sticky-header"><prototype-inset /><view class="pub-nav-title">发布</view></view>
+  <view class="pub-head">
+    <view class="ref-h2">发布校友信息</view>
+    <view class="ref-p">以什么身份发布？企业内容会获得更多曝光。</view>
+  </view>
+  <view class="seg">
+    <view class="ref-div {{identity === 'personal' ? 'on' : ''}}" data-identity="personal" bindtap="chooseIdentity" role="button">个人身份</view>
+    <view class="ref-div {{identity === 'company' ? 'on' : ''}}" data-identity="company" bindtap="chooseIdentity" role="button">企业身份</view>
+  </view>
+  <view class="pub-tip">企业身份需完成认证，认证后拥有独立企业主页，并可购买置顶曝光。</view>
+
+  <block wx:if="{{identity === 'personal'}}">
+    <view class="pub-card per" data-group="work" bindtap="choosePersonalType" role="button">
+      <view class="ic"><image class="ref-svg" src="/images/prototype/publish-work.svg" /></view>
+      <view class="m"><view class="t">求职 / 内推 <text class="ref-small">个人</text></view><view class="d">找工作、找实习，或帮团队内推校友。</view><view class="l">发布机会 →</view></view>
     </view>
-    <view class="publish-title">我有资源</view>
-    <view class="publish-description">分享内推机会、职业经验或合作资源。</view>
-    <view class="publish-link">发布资源 →</view>
-  </navigator>
-  <navigator class="surface publish-option" url="/pages/post-form/index?kind=request">
-    <view class="publish-top">
-      <view class="publish-icon publish-icon--gold">?</view>
-      <text class="pill publish-pill--gold">需求发布</text>
+    <view class="pub-card per" data-group="life" bindtap="choosePersonalType" role="button">
+      <view class="ic"><image class="ref-svg" src="/images/prototype/publish-life.svg" /></view>
+      <view class="m"><view class="t">交友 / 生活求助 <text class="ref-small">个人</text></view><view class="d">找同好、找搭子，或请校友帮个小忙。</view><view class="l">发布需求 →</view></view>
     </view>
-    <view class="publish-title">我有需求</view>
-    <view class="publish-description">找工作、找伙伴，或请校友帮个忙。</view>
-    <view class="publish-link">发布需求 →</view>
-  </navigator>
+  </block>
+  <view wx:if="{{identity === 'personal' || company.status !== 'approved'}}" class="pub-card biz" bindtap="openCompanyPublish" role="button">
+    <view class="ic"><image class="ref-svg" src="/images/prototype/publish-company.svg" /></view>
+    <view class="m"><view class="t">企业业务 <text class="ref-small">{{company.status === 'approved' ? '已认证' : '需认证'}}</text></view><view class="d">发布供应能力、采购需求、招聘与活动。</view><view class="l">{{company.status === 'approved' ? '发布企业业务' : '去认证并发布'}} →</view></view>
+  </view>
+  <block wx:elif="{{identity === 'company'}}">
+    <navigator wx:for="{{identityTypes.company}}" wx:key="name" class="pub-card biz" url="/pages/identity-post/index?authorType=company&index={{index}}">
+      <view class="ic"><image class="ref-svg" src="/images/prototype/publish-company.svg" /></view>
+      <view class="m"><view class="t">{{item.name}} <text class="ref-small">企业</text></view><view class="l">填写信息 →</view></view>
+    </navigator>
+  </block>
+  <view wx:if="{{identity === 'company' && error}}" class="ref-status" bindtap="loadCompany">{{error}}，点此重试</view>
 </view>
