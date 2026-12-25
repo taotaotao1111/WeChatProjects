@@ -12,8 +12,9 @@ function render(page) {
   const jobs = page.uploadJobs;
   const uploadStates = {}, postUploads = [];
   let ready = 0, failed = 0;
-  for (const { key, field, state, label, step } of jobs) {
-    const item = { key, state, label, step: step || 0 };
+  for (const { key, field, state, label, step, percent = 0 } of jobs) {
+    const item = { key, state, label, step: step || 0, percent,
+      rightAngle: Math.min(180, percent * 3.6), leftAngle: Math.max(0, percent * 3.6 - 180) };
     if (field === 'post') postUploads.push(item);
     else uploadStates[field] = item;
     if (state === 'ready') ready++;
@@ -27,22 +28,39 @@ function render(page) {
 async function run(page, job) {
   job.started = Date.now();
   job.state = 'running';
-  job.stage = (label, step) => {
+  job.stage = (label, step, percent = job.percent) => {
     if (job.cancelled) return;
-    Object.assign(job, { label, step });
+    Object.assign(job, { label, step, percent: Math.max(job.percent || 0, percent) });
     render(page);
   };
-  job.stage('准备中', 1);
+  // Direct PUT has no byte callbacks. Estimate only the transfer portion,
+  // reserving 90% for a confirmed upload and 100% for server verification.
+  let timer;
+  job.stopTransfer = () => clearTimeout(timer);
+  job.startTransfer = bytes => {
+    const start = Date.now();
+    const duration = 700 + bytes / 1024;
+    function tick() {
+      if (job.cancelled || job.state !== 'running' || job.step !== 2) return;
+      const fraction = 1 - Math.exp(-(Date.now() - start) / duration);
+      const percent = 15 + Math.floor(74 * fraction);
+      if (percent > job.percent) job.stage('上传中', 2, percent);
+      if (percent < 88) timer = setTimeout(tick, 120);
+    }
+    timer = setTimeout(tick, 120);
+  };
+  job.stage('准备中', 1, 0);
   // Isolate compression and fallback progress from other images and form data.
   const status = { data: {}, setData({ uploadStatus }) {
     if (uploadStatus) job.stage(uploadStatus, job.step);
   } };
   try {
     job.ref = await uploadImage(status, job.source, job.field, job);
-    if (!job.cancelled) Object.assign(job, { state: 'ready', label: '已上传', step: 3 });
+    if (!job.cancelled) Object.assign(job, { state: 'ready', label: '已上传', step: 3, percent: 100 });
   } catch (error) {
     if (!job.cancelled) Object.assign(job, { state: 'failed', label: error.message || '上传失败' });
   } finally {
+    job.stopTransfer();
     job.task = null;
     if ((job.cancelled || job.state === 'failed') && job.id) {
       discard([job.id]);
@@ -68,6 +86,7 @@ function remove(page, jobs, preserve = false) {
   const ids = [];
   for (const job of jobs) {
     job.cancelled = true;
+    job.stopTransfer?.();
     job.task?.abort?.();
     if (!preserve && job.id) ids.push(job.id);
     job.id = '';
@@ -121,7 +140,7 @@ export const uploadMethods = {
     const job = this.uploadJobs?.find(item => item.key === Number(event.currentTarget.dataset.key));
     if (job?.state !== 'failed') return;
     if (job.id) discard([job.id]);
-    Object.assign(job, { id: '', state: 'queued', label: '等待上传', step: 0 });
+    Object.assign(job, { id: '', state: 'queued', label: '等待上传', step: 0, percent: 0 });
     this.setData({ error: '', formError: '' });
     render(this);
     return drain(this);

@@ -260,10 +260,40 @@ button.field-select {
   line-height: 1.5;
 }
 
-.photo-hint, .photo-state { margin: 12rpx 0; color: #576d86; font-size: 24rpx; line-height: 1.5; word-break: break-all; }
-.photo-state-ready { color: #16734f; }
-.photo-state-failed { color: #b43838; }
-.photo-state button[size=mini] { display: block; margin: 10rpx 0; width: 100%; max-width: 200rpx; padding: 0 8rpx; font-size: 25rpx; color: #17416a; background: #e9f2fc; }
-.photo-steps { display: flex; max-width: 320rpx; gap: 6rpx; margin: 16rpx 0 8rpx; }
-.photo-steps view { flex: 1; height: 6rpx; border-radius: 4rpx; background: #dee6ee; }
-.photo-steps .active { background: #26659b; }
+.photo-hint { margin: 12rpx 0; color: #576d86; font-size: 24rpx; line-height: 1.5; word-break: break-all; }
+.photo-preview { position: relative; overflow: hidden; border-radius: 12rpx; }
+.photo-preview-image { display: block; width: 100%; height: 100%; }
+.photo-overlay {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(8, 24, 43, .52); color: #fff; font-size: 23rpx; line-height: 1.4;
+  text-shadow: 0 1rpx 4rpx rgba(0, 0, 0, .3);
+}
+.photo-ring {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 80rpx; height: 80rpx; margin-bottom: 6rpx; border-radius: 50%;
+  background: rgba(0, 15, 32, .25); font-size: 23rpx; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.photo-ring::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  box-sizing: border-box; border: 4rpx solid rgba(255,255,255,.28); border-radius: 50%;
+}
+.photo-half { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; }
+.photo-left { left: 0; }
+.photo-right { right: 0; }
+.photo-arc {
+  position: absolute; top: 0; width: 200%; height: 100%; box-sizing: border-box;
+  border: 4rpx solid #fff; border-radius: 50%; transition: transform .12s linear;
+}
+.photo-right .photo-arc { right: 0; clip-path: inset(0 50% 0 0); }
+.photo-left .photo-arc { left: 0; clip-path: inset(0 0 0 50%); }
+.photo-overlay .photo-retry[size=mini] {
+  margin: 0; padding: 0 18rpx; border-radius: 32rpx; background: #fff; color: #183e61;
+  font-size: 24rpx; line-height: 60rpx; text-shadow: none;
+}
+.photo-done {
+  position: absolute; top: 8rpx; right: 8rpx; width: 34rpx; height: 34rpx;
+  border-radius: 50%; background: #13835b; color: #fff; border: 2rpx solid #fff;
+  font-size: 23rpx; font-weight: 600; line-height: 34rpx; text-align: center;
+}

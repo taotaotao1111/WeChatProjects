@@ -18,11 +18,11 @@
       <block wx:if="{{typeIndex === 0}}">
         <view class="field"><view class="field-label">Banner 标题与图片</view><view class="photo-hint">选图后自动上传，未提交的图片将自动清理。</view>
           <input class="field-control" name="title" maxlength="40" placeholder="填写 Banner 标题" />
-          <image wx:if="{{imagePath}}" class="placement-image" src="{{imagePath}}" mode="aspectFill" />
+          <template wx:if="{{imagePath}}" is="image-status" data="{{job: uploadStates.banner, src: imagePath, mode: 'aspectFill', previewClass: 'placement-image'}}" />
           <view class="placement-image-actions">
             <button size="mini" class="placement-neutral" disabled="{{saving}}" bindtap="chooseImage">{{imagePath ? '更换图片' : '选择图片'}}</button>
           </view>
-          <template is="image-status" data="{{job: uploadStates.banner}}" /><view wx:if="{{imageErrors.banner}}" class="image-picker-error">{{imageErrors.banner}}</view>
+          <view wx:if="{{imageErrors.banner}}" class="image-picker-error">{{imageErrors.banner}}</view>
           <view class="form-note">建议 750 × 320，横图，单张最多 30 MB，超过 5 MB 自动压缩</view>
         </view>
         <view class="field"><view class="field-label">点击后打开</view><picker range="{{targetOptions}}" value="{{targetIndex}}" bindchange="changeTarget"><view class="field-control placement-picker">{{targetOptions[targetIndex]}} ›</view></picker></view>

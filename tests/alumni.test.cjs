@@ -1493,3 +1493,39 @@ test('replacing a running upload aborts the old PUT and a closed form discards i
   assert.deepEqual(removed,[id(1),id(2)]);
   assert.equal(page.data.uploadStates.banner,undefined);
 });
+
+test('photo ring advances during PUT, resets on retry and waits for cloud verification', async () => {
+  const wx = draftDevice();
+  const page = await wx.open('company-verify');
+  wx.chooseMedia = async () => ({tempFiles:[{tempFilePath:'photo',size:4}]});
+  const request = wx.request;
+  let put, finish;
+  wx.request = options => {
+    if (options.method === 'PUT') { put = options; return; }
+    if (options.data.action === 'finishImage') { finish = () => request(options); return; }
+    return request(options);
+  };
+  const state = () => page.data.uploadStates.logo;
+  const next = () => new Promise(resolve => setImmediate(resolve));
+  const first = page.pickImage({currentTarget:{dataset:{field:'logo'}}});
+  await next();
+  assert.equal(state().percent,15);
+  await new Promise(resolve => setTimeout(resolve,160));
+  assert.ok(state().percent > 15 && state().percent < 90);
+  put.fail({errMsg:'offline'});
+  await first;
+  assert.equal(state().state,'failed');
+  const retry = page.retryImage({currentTarget:{dataset:{key:state().key}}});
+  assert.equal(state().percent,0);
+  await next();
+  put.success({statusCode:200});
+  await next();
+  assert.equal(state().percent,90);
+  assert.equal(state().rightAngle,180);
+  assert.equal(state().leftAngle,144);
+  finish();
+  await retry;
+  assert.equal(state().percent,100);
+  assert.equal(state().state,'ready');
+  page.onUnload();
+});

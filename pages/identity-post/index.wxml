@@ -21,8 +21,7 @@
           <view class="field-label">图片 {{imagePaths.length}} / 9</view><view class="photo-hint">选图后自动上传，未提交的图片将自动清理。</view>
           <view class="identity-images">
             <view wx:for="{{postUploads}}" wx:key="key">
-              <image src="{{imagePaths[index]}}" mode="aspectFill" />
-              <template is="image-status" data="{{job: item}}" />
+              <template is="image-status" data="{{job: item, src: imagePaths[index], mode: 'aspectFill', previewClass: 'post-photo'}}" />
               <button size="mini" data-index="{{index}}" bindtap="removeImage" disabled="{{busy}}">移除</button>
             </view>
           </view>

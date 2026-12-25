@@ -1,11 +1,18 @@
 <template name="image-status">
-  <view wx:if="{{job}}" class="photo-state photo-state-{{job.state}}">
-    <view wx:if="{{job.state === 'running' || job.state === 'queued'}}" class="photo-steps">
-      <view class="{{job.step >= 1 ? 'active' : ''}}"></view>
-      <view class="{{job.step >= 2 ? 'active' : ''}}"></view>
-      <view class="{{job.step >= 3 ? 'active' : ''}}"></view>
+  <view class="photo-preview {{previewClass}}">
+    <image class="photo-preview-image" src="{{src}}" mode="{{mode}}" />
+    <view wx:if="{{job && (job.state === 'running' || job.state === 'queued')}}" class="photo-overlay" role="status" aria-label="{{job.label}} {{job.percent}}%">
+      <view wx:if="{{job.state === 'running'}}" class="photo-ring">
+        <view class="photo-half photo-right"><view class="photo-arc" style="transform:rotate({{job.rightAngle}}deg)"></view></view>
+        <view class="photo-half photo-left"><view class="photo-arc" style="transform:rotate({{job.leftAngle}}deg)"></view></view>
+        <text>{{job.percent}}%</text>
+      </view>
+      <text>{{job.label}}</text>
     </view>
-    <text>{{job.state === 'ready' ? '✓ ' : ''}}{{job.label}}</text>
-    <button wx:if="{{job.state === 'failed'}}" size="mini" data-key="{{job.key}}" bindtap="retryImage">重新上传</button>
+    <view wx:elif="{{job && job.state === 'failed'}}" class="photo-overlay">
+      <button class="photo-retry" size="mini" data-key="{{job.key}}" bindtap="retryImage">重新上传</button>
+    </view>
+    <view wx:elif="{{job && job.state === 'ready'}}" class="photo-done" aria-label="已上传 100%">✓</view>
   </view>
+  <view wx:if="{{job && job.state === 'failed'}}" class="image-picker-error">{{job.label}}</view>
 </template>
